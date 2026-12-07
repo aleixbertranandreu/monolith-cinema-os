@@ -127,9 +127,11 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:textColor="#FFFFFFFF"
-            android:textSize="48sp"
-            android:fontFamily="@string/font_light"
-            android:letterSpacing="-0.02"
+            android:textSize="54sp"
+            android:fontFamily="@string/font_medium"
+            android:letterSpacing="-0.01"
+            android:shadowColor="#B3000000"
+            android:shadowRadius="8"
             android:includeFontPadding="false"
             android:singleLine="true" />
 
@@ -139,11 +141,11 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="4dp"
-            android:layout_marginTop="12dp"
+            android:layout_marginTop="10dp"
             android:singleLine="true"
-            android:textColor="#B3FFFFFF"
-            android:textSize="15sp"
-            android:fontFamily="@string/font_light"
+            android:textColor="#E6FFFFFF"
+            android:textSize="17sp"
+            android:fontFamily="@string/font_regular"
             android:visibility="gone" />
 
         <LinearLayout
@@ -160,9 +162,9 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:orientation="vertical"
-        android:paddingStart="56dp"
-        android:paddingEnd="56dp"
-        android:paddingTop="26dp"
+        android:paddingStart="68dp"
+        android:paddingEnd="68dp"
+        android:paddingTop="34dp"
         android:clipChildren="false"
         android:clipToPadding="false">
 
@@ -192,11 +194,14 @@
                     android:layout_height="wrap_content"
                     android:singleLine="true"
                     android:ellipsize="end"
-                    android:layout_marginStart="4dp"
-                    android:textColor="#8CFFFFFF"
-                    android:textSize="12sp"
+                    android:layout_marginStart="2dp"
+                    android:layout_marginBottom="4dp"
+                    android:textColor="#FF93C5FD"
+                    android:textSize="17sp"
                     android:fontFamily="@string/font_medium"
-                    android:letterSpacing="0.22"
+                    android:letterSpacing="0.14"
+                    android:shadowColor="#CC000000"
+                    android:shadowRadius="4"
                     android:textAllCaps="true" />
 
                 <LinearLayout
@@ -212,9 +217,9 @@
                         android:format12Hour="h:mm"
                         android:format24Hour="HH:mm"
                         android:textColor="#FFFFFFFF"
-                        android:textSize="52sp"
-                        android:fontFamily="@string/font_light"
-                        android:letterSpacing="-0.04"
+                        android:textSize="56sp"
+                        android:fontFamily="@string/font_medium"
+                        android:letterSpacing="-0.02"
                         android:fontFeatureSettings="tnum"
                         android:includeFontPadding="false" />
 
@@ -277,10 +282,10 @@
                             android:ellipsize="end"
                             android:format12Hour="@string/date_format_home"
                             android:format24Hour="@string/date_format_home"
-                            android:textColor="#A6FFFFFF"
-                            android:textSize="14sp"
-                            android:fontFamily="@string/font_regular"
-                            android:letterSpacing="0.14"
+                            android:textColor="#F2FFFFFF"
+                            android:textSize="16sp"
+                            android:fontFamily="@string/font_medium"
+                            android:letterSpacing="0.10"
                             android:textAllCaps="true" />
 
                         <!-- Lunar date ("Lunar 13/9 · Year of the Horse"), shown when lunar_date is on. -->
@@ -312,13 +317,13 @@
                 android:layout_alignStart="@id/leftBlock"
                 android:gravity="left"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
+                android:layout_marginTop="4dp"
                 android:singleLine="true"
                 android:ellipsize="end"
-                android:textColor="#D9FFFFFF"
-                android:textSize="14sp"
+                android:textColor="#E6FFFFFF"
+                android:textSize="15sp"
                 android:fontFamily="@string/font_medium"
-                android:letterSpacing="0.04"
+                android:letterSpacing="0.03"
                 android:focusable="false"
                 android:visibility="gone" />
 

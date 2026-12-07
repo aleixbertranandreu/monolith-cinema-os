@@ -284,6 +284,11 @@ public final class AleixBridge {
             i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             try { ctx.startActivity(i); return true; } catch (Exception ignored) {}
         }
+        if ("focus_pattern".equals(pkg)) {
+            Intent i = new Intent(ctx, FocusPatternActivity.class);
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            try { ctx.startActivity(i); return true; } catch (Exception ignored) {}
+        }
         PackageManager pm = ctx.getPackageManager();
         Intent intent = pm.getLeanbackLaunchIntentForPackage(pkg);
         if (intent == null) intent = pm.getLaunchIntentForPackage(pkg);

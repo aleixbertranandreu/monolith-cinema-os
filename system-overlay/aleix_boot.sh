@@ -30,8 +30,10 @@ settings put global transition_animation_scale 0.25 2>/dev/null || true
 settings put global animator_duration_scale 0.25 2>/dev/null || true
 device_config put activity_manager max_cached_processes 6 2>/dev/null || true
 
-# 3b. Enforce crisp Android TV 960x540dp proportion (213 dpi tvdpi) on 1920x1080 hardware framebuffer
-wm density 213 2>/dev/null || true
+# 3b. Enforce TRUE native 1920x1080 @ 320dpi (exact 2.0x integer pixel scale = 960x540dp for 3m!)
+settings delete global display_size_forced 2>/dev/null || true
+wm size reset 2>/dev/null || true
+wm density 320 2>/dev/null || true
 
 # 4. World-writable hardware PQ nodes, bridge auth token & config for live Aleix Cinema Picture Studio
 chmod 0755 /data/local/tmp 2>/dev/null || true

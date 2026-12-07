@@ -170,10 +170,23 @@
     .toast.show { opacity: 1; }
     .progress-bar { height: 6px; border-radius: 999px; background: #1e2433; overflow: hidden; margin-top: 8px; display: none; }
     .progress-bar > div { height: 100%; width: 0%; background: var(--accent); transition: width .15s ease; }
+    .reconn {
+      position: fixed; inset: 0; background: rgba(9,11,16,0.92); backdrop-filter: blur(12px);
+      display: none; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+      z-index: 80; text-align: center; padding: 24px;
+    }
+    .reconn.show { display: flex; }
+    .spinner { width: 38px; height: 38px; border: 3px solid rgba(255,255,255,0.15); border-top-color: var(--accent); border-radius: 50%; animation: spin .9s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
   </style>
 </head>
 <body>
   <div id="toast" class="toast"></div>
+  <div id="reconn" class="reconn">
+    <div class="spinner"></div>
+    <strong style="font-size:1.1rem">Reconectando con Aleix Cinema…</strong>
+    <small id="reconnSub" style="color:var(--muted)">Esperando a que el proyector vuelva a estar en línea (Android-2.local:8080)</small>
+  </div>
 
   <header>
     <div class="brand">
@@ -315,19 +328,15 @@
 
       <div>
         <div class="card">
-          <h2>Enfoque Motorizado & Óptica <span id="focusPos">Pos --</span></h2>
+          <h2>Calibración Óptica & Nitidez (3 m)</h2>
           <div class="row" style="margin-bottom:8px">
-            <button onclick="api('/api/focus',{dir:'fast_out'}).then(()=>setTimeout(loadStats,550))">⏪ Enfoque −−</button>
-            <button onclick="api('/api/focus',{dir:'out'}).then(()=>setTimeout(loadStats,250))">🔍 Fino −</button>
-            <button onclick="api('/api/focus',{dir:'in'}).then(()=>setTimeout(loadStats,250))">🔎 Fino +</button>
-            <button onclick="api('/api/focus',{dir:'fast_in'}).then(()=>setTimeout(loadStats,550))">⏩ Enfoque ++</button>
+            <button class="primary" onclick="launchApp('focus_pattern')">🎯 Patrón de Enfoque 3m (Rueda Manual)</button>
           </div>
           <div class="row" style="margin-bottom:12px">
-            <button class="sm" onclick="launchApp('proj_focus')">🎯 Enfoque Nativo</button>
-            <button class="sm" onclick="launchApp('proj_brightness')">☀️ Panel Brillo/Imagen</button>
+            <button class="sm" onclick="launchApp('proj_brightness')">☀️ Panel Brillo/Imagen Nativo</button>
             <button class="sm" onclick="launchApp('proj_zoom')">📐 Zoom / Escala</button>
           </div>
-          <h2>Keystone Digital</h2>
+          <h2>Keystone Digital (Recorte de Nitidez)</h2>
           <div class="row">
             <button id="ks-saved" class="active-opt" onclick="setKeystone('saved')">📐 Mi Ángulo (Guardado)</button>
             <button id="ks-zero" onclick="setKeystone('zero')">⬜ Recto 0 (Máx. Nitidez)</button>
@@ -550,8 +559,38 @@
 
     function confirmReboot() {
       if (confirm('¿Reiniciar el proyector Aleix Cinema?')) {
-        api('/api/reboot', {}).then(() => toast('Reiniciando proyector…'));
+        $('reconn').classList.add('show');
+        $('reconnSub').textContent = 'Reiniciando proyector… volverá solo en ~35 s';
+        api('/api/reboot', {}).catch(() => {});
+        startAutoReconnect();
       }
+    }
+
+    function startAutoReconnect() {
+      let tries = 0;
+      const poll = setInterval(async () => {
+        tries++;
+        $('reconnSub').textContent = `Esperando al proyector… (${tries * 2} s)`;
+        try {
+          const r = await fetch('/api/stats', { cache: 'no-store' });
+          if (r.ok) {
+            clearInterval(poll);
+            $('reconn').classList.remove('show');
+            toast('¡Aleix Cinema reconectado!');
+            loadStats(); loadApps();
+            return;
+          }
+        } catch (e) {}
+        if (location.hostname !== 'Android-2.local' && tries > 12) {
+          try {
+            const r2 = await fetch('http://Android-2.local:8080/api/stats', { cache: 'no-store' });
+            if (r2.ok) {
+              clearInterval(poll);
+              location.href = 'http://Android-2.local:8080/';
+            }
+          } catch (e) {}
+        }
+      }, 2000);
     }
 
     async function loadApps() {
@@ -627,7 +666,7 @@
       try {
         const s = await api('/api/stats');
         $('connDot').classList.remove('offline');
-        $('hdrSub').textContent = `${s.model} · ${s.ip}:8080`;
+        $('hdrSub').textContent = `${s.model} · Android-2.local:8080 (${s.ip})`;
         $('hdrPill').textContent = `${s.cpuTempC}°C · ${s.ramFreeMb} MB libres`;
         $('stRam').textContent = `${s.ramFreeMb} / ${s.ramTotalMb} MB`;
         $('stZram').textContent = `ZRAM zstd: ${s.zramUsedMb} / ${s.zramTotalMb} MB`;
@@ -637,7 +676,7 @@
         $('stDpi').textContent = `${s.dpi} dpi (3m)`;
         $('stDisk').textContent = `${(s.storageFreeMb / 1024).toFixed(2)} GB`;
         $('stUsb').textContent = (s.usb && s.usb.length) ? s.usb.map(u => `USB: ${(u.freeMb/1024).toFixed(1)} GB`).join(' · ') : 'Sin USB conectado';
-        $('focusPos').textContent = `Motor: ${s.focusPos}`;
+        const fp = $('focusPos'); if (fp) fp.textContent = `Manual`;
 
         if (s.pq) {
           ['cinema','night','vivid','neutral'].forEach(p => $('pq-' + p).classList.toggle('active-opt', s.pq.profile === p));

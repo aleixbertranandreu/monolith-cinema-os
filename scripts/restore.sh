@@ -54,6 +54,7 @@ sed -i \"s/^ro\\.surface_flinger\\.max_graphics_width=1920/ro.surface_flinger.ma
 sed -i \"s/^ro\\.surface_flinger\\.max_graphics_height=1080/ro.surface_flinger.max_graphics_height=720/\" /vendor/build.prop 2>/dev/null || true
 sed -i \"s/^ro\\.sf\\.lcd_density=.*/ro.sf.lcd_density=240/\" /vendor/build.prop 2>/dev/null || true
 sed -i \"s/TV meson8 1080p/TV meson8 720p/\" /vendor/etc/mesondisplay.cfg 2>/dev/null || true
+# Note: LowRamOverlay.apk backup is in backup/state/LowRamOverlay.apk (a factory reset also clears /product overlay)
 "'
 
 echo "Stock state restored. Reboot the projector to finish restoring stock 720p."
