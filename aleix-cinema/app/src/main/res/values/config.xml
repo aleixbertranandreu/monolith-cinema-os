@@ -28,10 +28,15 @@
          set "fill_dock": false. -->
     <bool name="fill_dock">true</bool>
 
-    <!-- Apps never shown as tiles (e.g. the Live TV app, which the Inputs menu already covers). -->
+    <!-- Apps never shown as tiles (clean 2-row bespoke Aleix Cinema home: 10 curated apps, zero clutter). -->
     <string-array name="hidden_apps">
         <item>com.mediatek.wwtv.tvcenter</item>
         <item>com.mitv.gallery</item>
+        <item>org.liskovsoft.androidtv.rukeyboard</item>
+        <item>com.droidlogic.appinstall</item>
+        <item>com.android.vending</item>
+        <item>com.jixin.settings5</item>
+        <item>com.android.tv.settings</item>
     </string-array>
 
     <!-- The TV's Live TV / tuner app, offered at the end of the Inputs menu. Leave empty to omit. -->
@@ -89,6 +94,16 @@
 
     <!-- A tile's name instead of the app's own: "package=Name". It also shows above the dock. -->
     <string-array name="app_labels">
+        <item>com.stremio.one=Stremio</item>
+        <item>org.smarttube.stable=YouTube Cinema</item>
+        <item>com.limelight=Portátil Gaming</item>
+        <item>com.maxrave.simpmusic=Música</item>
+        <item>com.netflix.mediaclient=Netflix</item>
+        <item>io.github.jqssun.airplay=AirPlay iPhone</item>
+        <item>org.jellyfin.androidtv=Jellyfin</item>
+        <item>org.courville.nova=Cine USB / Red</item>
+        <item>com.swordfish.lemuroid=Retro Gaming</item>
+        <item>com.phlox.tvwebbrowser=Navegador</item>
     </string-array>
     <!-- A tile's artwork instead of the app's banner: "package=drawable", a banner_* drawable bundled with the
          launcher (res/drawable). banner_tv is a magenta field with the Live TV glyph. -->
@@ -381,7 +396,7 @@
     </string-array>
     <!-- The Inputs pill in the top bar, shown when the TV has inputs to list. false hides it for good; what the
          remote's Input button does is unchanged. Can also be set with "show_inputs_pill" in a theme. -->
-    <bool name="show_inputs_pill">true</bool>
+    <bool name="show_inputs_pill">false</bool>
     <!-- The Inputs list shows only HDMI ports and CEC devices that report connected. Empty ports, devices asleep in
          standby (some TVs, TCL among them, report an empty HDMI port as connected-standby, the same state a
          sleeping device has) and the AV jacks fold behind a "More inputs" row that expands the rest. An HDMI row
@@ -395,7 +410,7 @@
     <bool name="inputs_cec_state_only">false</bool>
     <!-- Names under every tile, not only the focused one: unfocused names stay dimmed, the focused one is full white.
          With dock_row the band grows down to hold the dock's names too. -->
-    <bool name="always_show_names">false</bool>
+    <bool name="always_show_names">true</bool>
     <!-- Wallpapers decode as RGB_565 (2 bytes a pixel, 4 MB at 1080p), which bands dark gradients such as a night
          sky, most of all under wallpaper_dim. true decodes them in 32-bit colour: 8 MB, for TVs with 2 GB or more. -->
     <bool name="wallpaper_true_color">false</bool>
@@ -439,7 +454,7 @@
     <bool name="app_library">true</bool>
     <!-- Every app tile is its icon on a card tinted from that icon, name only under the focused tile,
          instead of each app's own banner. Off by default; a theme can set "uniform_tiles": true. -->
-    <bool name="uniform_tiles">false</bool>
+    <bool name="uniform_tiles">true</bool>
     <!-- Optional direct Home picker in the app library: OK toggles the checkmark, checked apps first.
          Off by default; a theme can set "app_library_selection": true (also needs app_library). -->
     <bool name="app_library_selection">false</bool>
@@ -463,6 +478,7 @@
         <item>org.jellyfin.androidtv</item>
         <item>io.github.jqssun.airplay</item>
         <item>com.swordfish.lemuroid</item>
+        <item>com.phlox.tvwebbrowser</item>
     </string-array>
 
     <!-- Packages the App library catalogue never offers, even with app_library on (config.xml

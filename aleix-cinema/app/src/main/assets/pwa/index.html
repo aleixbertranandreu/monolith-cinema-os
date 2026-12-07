@@ -342,10 +342,23 @@
             <button class="sm" onclick="launchApp('proj_brightness')">☀️ Panel Brillo/Imagen Nativo</button>
             <button class="sm" onclick="launchApp('proj_zoom')">📐 Zoom / Escala</button>
           </div>
-          <h2>Keystone Digital (Recorte de Nitidez)</h2>
+          <h2>Cuadrar 4 Esquinas (Keystone en Vivo)</h2>
+          <div class="row" style="margin-bottom:8px">
+            <button id="c-0" class="sm active-opt" onclick="selCorner(0)">↖ Sup-Izq</button>
+            <button id="c-1" class="sm" onclick="selCorner(1)">↗ Sup-Der</button>
+            <button id="c-3" class="sm" onclick="selCorner(3)">↙ Inf-Izq</button>
+            <button id="c-2" class="sm" onclick="selCorner(2)">↘ Inf-Der</button>
+          </div>
+          <div class="row" style="margin-bottom:10px">
+            <button class="sm" onclick="nudgeCorner(-12,0)">◀</button>
+            <button class="sm" onclick="nudgeCorner(0,-12)">▲</button>
+            <button class="sm" onclick="nudgeCorner(0,12)">▼</button>
+            <button class="sm" onclick="nudgeCorner(12,0)">▶</button>
+          </div>
           <div class="row">
-            <button id="ks-saved" class="active-opt" onclick="setKeystone('saved')">📐 Mi Ángulo (Guardado)</button>
-            <button id="ks-zero" onclick="setKeystone('zero')">⬜ Recto 0 (Máx. Nitidez)</button>
+            <button id="ks-saved" class="sm active-opt" onclick="setKeystone('saved')">📐 Guardado</button>
+            <button id="ks-zero" class="sm" onclick="setKeystone('zero')">⬜ Recto 0</button>
+            <button class="sm" onclick="launchApp('proj_keystone')">⚙ Proyección Nativa</button>
           </div>
         </div>
 
@@ -540,6 +553,21 @@
       });
     }
 
+    let ksCoords = [56, 32, 1864, 32, 1849, 1048, 71, 1048];
+    let ksCorner = 0;
+
+    function selCorner(idx) {
+      ksCorner = idx;
+      [0,1,2,3].forEach(i => $('c-' + i).classList.toggle('active-opt', i === idx));
+    }
+
+    function nudgeCorner(dx, dy) {
+      const ix = ksCorner * 2, iy = ix + 1;
+      ksCoords[ix] = Math.max(0, Math.min(1920, Math.round(ksCoords[ix] + dx)));
+      ksCoords[iy] = Math.max(0, Math.min(1080, Math.round(ksCoords[iy] + dy)));
+      api('/api/keystone', { coords: ksCoords.join(',') });
+    }
+
     function setKeystone(mode) {
       api('/api/keystone', { mode }).then(() => {
         toast(mode === 'zero' ? 'Keystone a 0 (máxima nitidez)' : 'Keystone restaurado a tu ángulo');
@@ -693,6 +721,10 @@
           syncPqButtons();
         }
         ['standard','off'].forEach(m => { const el = $('lamp-' + m); if (el) el.classList.toggle('active-opt', s.lampMode === m || (m === 'standard' && s.lampMode !== 'off')); });
+        if (s.keystoneCoords) {
+          const arr = s.keystoneCoords.split(',').map(Number);
+          if (arr.length === 8 && arr.every(n => !isNaN(n))) ksCoords = arr;
+        }
         $('ks-saved').classList.toggle('active-opt', s.keystoneMode !== 'zero');
         $('ks-zero').classList.toggle('active-opt', s.keystoneMode === 'zero');
         $('btnAirplayOn').classList.toggle('active-opt', !!s.airplayRunning);

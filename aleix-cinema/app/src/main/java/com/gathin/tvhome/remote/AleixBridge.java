@@ -231,6 +231,13 @@ public final class AleixBridge {
         }
     }
 
+    public static void setKeystoneCoords(String coords) {
+        if (coords != null && coords.matches("^[0-9.,]+$") && coords.split(",").length == 8) {
+            currentKeystoneMode = "saved";
+            sendCommand("keystone " + coords);
+        }
+    }
+
     public static void setAirplay(boolean enable) {
         sendCommand("airplay " + (enable ? "start" : "stop"));
     }
@@ -281,6 +288,12 @@ public final class AleixBridge {
         if ("proj_zoom".equals(pkg)) {
             Intent i = new Intent().setComponent(new android.content.ComponentName(
                     "com.jixin.settings5", "com.jixin.settings5.AspectRatioCaleActivity"));
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            try { ctx.startActivity(i); return true; } catch (Exception ignored) {}
+        }
+        if ("proj_keystone".equals(pkg)) {
+            Intent i = new Intent().setComponent(new android.content.ComponentName(
+                    "com.jixin.settings5", "com.jixin.settings5.ProjectionTypeActivity"));
             i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             try { ctx.startActivity(i); return true; } catch (Exception ignored) {}
         }
@@ -552,6 +565,9 @@ public final class AleixBridge {
             // Hardware projector controls
             root.put("focusPos", parseIntSafe(readFirstLine("/sys/class/jixin-motor/motor_position"), 0));
             root.put("keystoneMode", currentKeystoneMode);
+            String ksSaved = readFirstLine("/data/local/tmp/aleix_keystone.conf");
+            if (ksSaved.isEmpty()) ksSaved = "56,32,1864,32,1849,1048,71,1048";
+            root.put("keystoneCoords", ksSaved);
             root.put("lampMode", currentLampMode);
             root.put("airplayRunning", isProcessRunning(ctx, "io.github.jqssun.airplay"));
         } catch (Exception ignored) {

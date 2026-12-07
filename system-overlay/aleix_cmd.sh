@@ -110,9 +110,21 @@ case "$cmd" in
     esac
     ;;
   keystone)
+    KS_CONF=/data/local/tmp/aleix_keystone.conf
     case "$arg" in
-      saved) setprop persist.vendor.hwc.keystone "$SAVED_KEYSTONE" ;;
+      saved)
+        if [ -f "$KS_CONF" ]; then
+          setprop persist.vendor.hwc.keystone "$(cat "$KS_CONF")"
+        else
+          setprop persist.vendor.hwc.keystone "$SAVED_KEYSTONE"
+        fi
+        ;;
       zero)  setprop persist.vendor.hwc.keystone "0,0,1920,0,1920,1080,0,1080" ;;
+      *,*,*,*,*,*,*,*)
+        setprop persist.vendor.hwc.keystone "$arg"
+        echo "$arg" > "$KS_CONF"
+        chmod 0666 "$KS_CONF" 2>/dev/null || true
+        ;;
     esac
     ;;
   freeram)

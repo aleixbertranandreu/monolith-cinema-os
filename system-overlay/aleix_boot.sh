@@ -86,7 +86,10 @@ setprop persist.vendor.sys.aipq true 2>/dev/null || true
 setprop persist.sys.sf.color_saturation "${SATURATION:-1.08}" 2>/dev/null || true
 service call SurfaceFlinger 1022 f "${SATURATION:-1.08}" >/dev/null 2>&1 || true
 
-# 6. Keep ADB accessible on home Wi-Fi
+# 6. Restore custom 4-corner keystone if saved & keep ADB accessible on home Wi-Fi
+if [ -f /data/local/tmp/aleix_keystone.conf ]; then
+  setprop persist.vendor.hwc.keystone "$(cat /data/local/tmp/aleix_keystone.conf)" 2>/dev/null || true
+fi
 setprop persist.adb.tls_server.enable 1 2>/dev/null || true
 
 echo "Boot tuning complete: profile=$PROFILE bright=$BRIGHTNESS contrast=$CONTRAST sat=$SATURATION" >> "$LOG"

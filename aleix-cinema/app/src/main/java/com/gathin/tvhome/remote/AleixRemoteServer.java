@@ -280,7 +280,11 @@ public final class AleixRemoteServer {
                         res.put("ok", true);
                         break;
                     case "/api/keystone":
-                        AleixBridge.setKeystone(req.optString("mode", "saved"));
+                        if (req.has("coords")) {
+                            AleixBridge.setKeystoneCoords(req.optString("coords", ""));
+                        } else {
+                            AleixBridge.setKeystone(req.optString("mode", "saved"));
+                        }
                         res.put("ok", true);
                         break;
                     case "/api/ambient":
