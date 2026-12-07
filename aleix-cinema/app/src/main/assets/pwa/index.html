@@ -81,12 +81,11 @@
       font-family: 'Geist Mono', monospace; font-size: 0.72rem;
       letter-spacing: 0.22em; text-transform: uppercase; color: var(--ink);
     }
-    .sig-dot {
-      width: 6px; height: 6px; border-radius: 50%;
-      background: var(--accent);
-      transition: background 300ms var(--ease), opacity 300ms var(--ease);
+    .monolith-mark {
+      width: 18px; height: 12px; display: inline-block; flex-shrink: 0;
+      transition: opacity 280ms var(--ease);
     }
-    .sig-dot.offline { background: #52525B; }
+    .monolith-mark.offline { opacity: 0.35; }
     .brand-sub {
       font-family: 'Geist Mono', monospace; font-size: 0.7rem;
       color: var(--ink-dim); letter-spacing: 0.06em;
@@ -418,7 +417,14 @@
   <div class="wrap">
     <header>
       <div class="brand">
-        <div class="wordmark"><span id="connDot" class="sig-dot"></span>ALEIX CINEMA</div>
+        <div class="wordmark">
+          <svg id="connDot" class="monolith-mark" viewBox="0 0 18 12" aria-hidden="true">
+            <rect x="0" y="1" width="4.5" height="10" fill="#F4F4F5"/>
+            <rect x="6.5" y="1" width="11.5" height="2" fill="#F4F4F5" opacity="0.45"/>
+            <rect x="6.5" y="5" width="7.5" height="6" fill="#F4F4F5" opacity="0.22"/>
+          </svg>
+          ALEIX CINEMA
+        </div>
         <div id="hdrSub" class="brand-sub">NK-TV350009 · 1080P · Conectando</div>
       </div>
       <div id="hdrPill" class="telemetry-chip">-- °C · -- MB</div>
@@ -520,7 +526,7 @@
       <div class="grid-2">
         <div class="shell"><div class="core">
           <div class="card-head">
-            <h2 class="card-title">Estación PC y Stremio 21 GB+</h2>
+            <h2 class="card-title">Estación PC y servidor en red</h2>
             <span id="pcBadge" class="live-pill"><i></i>Comprobando</span>
           </div>
           <div class="row" style="margin-bottom:12px">
@@ -531,10 +537,10 @@
               <span>Servidor Stremio remoto</span>
               <span id="stremioSrvState">--</span>
             </div>
-            <label class="field-lbl" for="pcHostInput">Dirección IP local del portátil</label>
+            <label class="field-lbl" for="pcHostInput">Dirección IP local del ordenador</label>
             <input id="pcHostInput" type="text" placeholder="192.168.1.137" style="margin-bottom:10px" />
             <div class="row">
-              <button id="btnStremioPc" class="sm" onclick="setStremioServer('pc')">Usar PC (21 GB+)</button>
+              <button id="btnStremioPc" class="sm" onclick="setStremioServer('pc')">Usar servidor PC</button>
               <button id="btnStremioLocal" class="sm" onclick="setStremioServer('local')">Modo local</button>
             </div>
           </div>
