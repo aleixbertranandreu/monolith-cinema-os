@@ -904,17 +904,17 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         return 16f * density * Math.min(1f, tileWidthPx / (DESIGN_W_DP * density));
     }
 
-    /** Editorial category micro-tag for each curated cinema destination (zero icons, zero emojis). */
+    /** Quiet editorial category micro-tag for each curated cinema destination (no hype copy, no icons). */
     private static String monolithTagFor(String pkg) {
-        if (pkg == null) return "APLICACIÓN";
+        if (pkg == null) return "SISTEMA";
         switch (pkg) {
-            case "com.stremio.one": return "CINE · 21GB+";
-            case "org.smarttube.stable": return "VÍDEO · 4K";
-            case "com.limelight": return "PC · 60 FPS";
-            case "com.maxrave.simpmusic": return "AUDIO HI-FI";
+            case "com.stremio.one": return "CINE · STREAM";
+            case "org.smarttube.stable": return "VÍDEO";
+            case "com.limelight": return "ESTACIÓN PC";
+            case "com.maxrave.simpmusic": return "AUDIO";
             case "com.netflix.mediaclient": return "SERIES";
             case "io.github.jqssun.airplay": return "IOS CAST";
-            case "org.courville.nova": return "USB · RED";
+            case "org.courville.nova": return "LOCAL · USB";
             case "org.jellyfin.androidtv": return "SERVIDOR";
             case "com.phlox.tvwebbrowser": return "WEB";
             case "com.swordfish.lemuroid": return "CONSOLAS";

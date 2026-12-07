@@ -2025,12 +2025,34 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         }
     }
 
-    /** The shelf's text for this dock app: its name and, on the cinematic shelf, "Last opened" and the dots. */
+    /** The shelf's text for this dock app: its name and refined monospace cinema descriptor. */
     private void fillHero(int position, String label) {
         heroName.setText(label);
-        if (!cinematic) return;
+        if (!cinematic) {
+            if (heroMeta != null) {
+                heroMeta.setVisibility(View.VISIBLE);
+                String pkg = adapter != null ? adapter.packageAt(position) : "";
+                heroMeta.setText(String.format(Locale.US, "%02d  —  %s", position + 1, heroDescriptorFor(pkg)));
+            }
+            return;
+        }
         updateHeroMeta(position);
         updateHeroDots(position);
+    }
+
+    private String heroDescriptorFor(String pkg) {
+        if (pkg == null) return "SALA PRIVADA";
+        switch (pkg) {
+            case "com.stremio.one":
+                return "pc".equals(com.gathin.tvhome.remote.AleixStudioTheme.getStremioMode(this))
+                        ? "CINE EN ALTA DEFINICIÓN · SERVIDOR EN RED"
+                        : "CINE Y SERIES EN ALTA DEFINICIÓN";
+            case "org.smarttube.stable": return "VÍDEO 4K SIN ANUNCIOS";
+            case "com.limelight": return "ESCRITORIO Y JUEGOS · 1080P 60 FPS";
+            case "com.maxrave.simpmusic": return "AUDIO EN SALA";
+            case "com.netflix.mediaclient": return "CATÁLOGO DE SERIES Y CINE";
+            default: return "SALA PRIVADA";
+        }
     }
 
     // ---- cinematic shelf -------------------------------------------------------------------------
@@ -2336,8 +2358,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             aleixBadge.setBackground(null);
             aleixBadge.setTextColor(0xFFF4F4F5);
         }
-        if (greetingBar != null) {
-            greetingBar.setBackground(com.gathin.tvhome.remote.AleixStudioTheme.buildSignalDot(pal.accent));
+        if (greetingBar instanceof ImageView) {
+            ((ImageView) greetingBar).setImageResource(R.drawable.ic_monolith_mark);
         }
         if (glass != null) {
             glass.setVisibility(View.GONE);
@@ -2358,23 +2380,21 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
 
     private CharSequence readAleixStatusLine() {
         android.text.SpannableStringBuilder sb = new android.text.SpannableStringBuilder();
-        com.gathin.tvhome.remote.AleixStudioTheme.Palette pal =
-                com.gathin.tvhome.remote.AleixStudioTheme.getPalette(this);
         String pcHost = com.gathin.tvhome.remote.AleixStudioTheme.getPcHost(this);
         boolean stremioPcUp = com.gathin.tvhome.remote.AleixStudioTheme.probePort(pcHost, 11470, 220);
         boolean sunshineUp = stremioPcUp || com.gathin.tvhome.remote.AleixStudioTheme.probePort(pcHost, 47989, 220);
         boolean pcOnline = stremioPcUp || sunshineUp;
 
         int s0 = sb.length();
-        sb.append(pcOnline ? "PC EN LÍNEA" : "PC INACTIVO");
-        sb.setSpan(new ForegroundColorSpan(pcOnline ? 0xFFE4E4E7 : 0xFF52525B),
+        sb.append(pcOnline ? "ESTACIÓN ACTIVA" : "ESTACIÓN INACTIVA");
+        sb.setSpan(new ForegroundColorSpan(pcOnline ? 0xFFD4D4D8 : 0xFF52525B),
                 s0, sb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
 
         if ("pc".equals(com.gathin.tvhome.remote.AleixStudioTheme.getStremioMode(this))) {
-            sb.append("   /   ");
+            sb.append("   ·   ");
             int s1 = sb.length();
-            sb.append(stremioPcUp ? "STREMIO PC 21GB+" : "STREMIO PC OFF");
-            sb.setSpan(new ForegroundColorSpan(stremioPcUp ? pal.accent : 0xFF71717A),
+            sb.append(stremioPcUp ? "SERVIDOR EN RED" : "SERVIDOR OFF");
+            sb.setSpan(new ForegroundColorSpan(stremioPcUp ? 0xFFA1A1AA : 0xFF52525B),
                     s1, sb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         }
 
@@ -2385,10 +2405,10 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                 if ("emulated".equals(n) || "self".equals(n) || !m.isDirectory() || !m.canRead()) continue;
                 try {
                     long gb = m.getUsableSpace() / (1024L * 1024L * 1024L);
-                    sb.append("   /   ");
+                    sb.append("   ·   ");
                     int sUsb = sb.length();
                     sb.append("USB ").append(String.valueOf(gb)).append(" GB");
-                    sb.setSpan(new ForegroundColorSpan(0xFFE4E4E7), sUsb, sb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                    sb.setSpan(new ForegroundColorSpan(0xFFD4D4D8), sUsb, sb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
                     break;
                 } catch (Exception ignored) {}
             }
@@ -2397,14 +2417,14 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         long[] mem = memUsedOfTotalMb();
         if (mem != null && mem[1] > 0) {
             long freeMb = Math.max(0, mem[1] - mem[0]);
-            sb.append("   /   ").append(String.valueOf(freeMb)).append(" MB LIBRES");
+            sb.append("   ·   ").append(String.valueOf(freeMb)).append(" MB");
         }
         try (java.io.BufferedReader br = new java.io.BufferedReader(
                 new java.io.FileReader("/sys/class/thermal/thermal_zone0/temp"))) {
             String t = br.readLine();
             if (t != null) {
                 int c = Math.round(Integer.parseInt(t.trim()) / 1000f);
-                sb.append("   /   ").append(String.valueOf(c)).append("°C");
+                sb.append("   ·   ").append(String.valueOf(c)).append("°C");
             }
         } catch (Exception ignored) {}
         return sb;

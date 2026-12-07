@@ -133,18 +133,19 @@
             android:includeFontPadding="false"
             android:singleLine="true" />
 
-        <!-- Cinematic shelf only: when the app was last opened, and the dock position dots. -->
         <TextView
             android:id="@+id/heroMeta"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="4dp"
-            android:layout_marginTop="10dp"
+            android:layout_marginStart="2dp"
+            android:layout_marginTop="7dp"
             android:singleLine="true"
-            android:textColor="#E6FFFFFF"
-            android:textSize="17sp"
-            android:fontFamily="@string/font_regular"
-            android:visibility="gone" />
+            android:textColor="#FF71717A"
+            android:textSize="10.5sp"
+            android:fontFamily="@font/geist_mono_regular"
+            android:letterSpacing="0.16"
+            android:textAllCaps="true"
+            android:visibility="visible" />
 
         <LinearLayout
             android:id="@+id/heroDots"
@@ -192,12 +193,13 @@
                     android:gravity="center_vertical"
                     android:layout_marginBottom="10dp">
 
-                    <View
+                    <ImageView
                         android:id="@+id/greetingBar"
-                        android:layout_width="6dp"
-                        android:layout_height="6dp"
-                        android:layout_marginEnd="10dp"
-                        android:background="#FFE5484D" />
+                        android:layout_width="18dp"
+                        android:layout_height="12dp"
+                        android:layout_marginEnd="11dp"
+                        android:src="@drawable/ic_monolith_mark"
+                        android:contentDescription="@null" />
 
                     <TextView
                         android:id="@+id/aleixBadge"
@@ -207,18 +209,15 @@
                         android:textColor="#FFF4F4F5"
                         android:textSize="11sp"
                         android:fontFamily="@font/geist_mono_medium"
-                        android:letterSpacing="0.22"
+                        android:letterSpacing="0.24"
                         android:singleLine="true" />
 
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="10dp"
-                        android:layout_marginEnd="10dp"
-                        android:text="/"
-                        android:textColor="#FF3F3F46"
-                        android:textSize="11sp"
-                        android:fontFamily="@font/geist_mono_regular" />
+                    <View
+                        android:layout_width="1dp"
+                        android:layout_height="10dp"
+                        android:layout_marginStart="12dp"
+                        android:layout_marginEnd="12dp"
+                        android:background="#26FFFFFF" />
 
                     <TextView
                         android:id="@+id/greeting"
@@ -227,11 +226,11 @@
                         android:layout_height="wrap_content"
                         android:singleLine="true"
                         android:ellipsize="end"
-                        android:textColor="#FFA1A1AA"
-                        android:textSize="11sp"
-                        android:fontFamily="@font/geist_mono_regular"
-                        android:letterSpacing="0.16"
-                        android:textAllCaps="true" />
+                        android:textColor="#FF8E8E98"
+                        android:textSize="12sp"
+                        android:fontFamily="@font/geist_regular"
+                        android:letterSpacing="0.02"
+                        android:textAllCaps="false" />
                 </LinearLayout>
 
                 <LinearLayout
@@ -416,6 +415,13 @@
                     android:nextFocusDown="@+id/grid" />
             </LinearLayout>
         </RelativeLayout>
+
+        <!-- Quiet architectural hairline dividing the instrument header from the cinema deck -->
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginTop="16dp"
+            android:background="#12FFFFFF" />
 
         <!-- The wrapper clips at the grid's edge; the grid itself must not clip so scaled tiles can overflow their cells. -->
         <FrameLayout
