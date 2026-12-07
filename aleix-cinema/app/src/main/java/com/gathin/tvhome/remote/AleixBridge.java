@@ -302,9 +302,33 @@ public final class AleixBridge {
         if (url == null || url.trim().isEmpty()) return false;
         String u = url.trim();
         if (!u.contains("://")) u = "https://" + u;
-        Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(u));
-        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        String lower = u.toLowerCase(Locale.US);
+        Uri uri = Uri.parse(u);
+
+        // 1. Smart routing: YouTube links -> SmartTube directly
+        if (lower.contains("youtube.com/") || lower.contains("youtu.be/")) {
+            if (tryStart(ctx, new Intent(Intent.ACTION_VIEW, uri).setPackage("org.smarttube.stable"))) return true;
+        }
+        // 2. Direct streams / video files -> Nova Video Player
+        if (lower.endsWith(".mp4") || lower.endsWith(".mkv") || lower.endsWith(".m3u8")
+                || lower.endsWith(".webm") || lower.endsWith(".avi") || lower.endsWith(".mov")) {
+            Intent vi = new Intent(Intent.ACTION_VIEW);
+            vi.setDataAndType(uri, "video/*");
+            vi.setPackage("org.courville.nova");
+            if (tryStart(ctx, vi)) return true;
+        }
+        // 3. Stremio / magnet links -> Stremio
+        if (lower.startsWith("stremio://") || lower.startsWith("magnet:")) {
+            if (tryStart(ctx, new Intent(Intent.ACTION_VIEW, uri).setPackage("com.stremio.one"))) return true;
+        }
+        // 4. Generic web links -> TV Bro browser (or any system handler)
+        if (tryStart(ctx, new Intent(Intent.ACTION_VIEW, uri).setPackage("com.phlox.tvwebbrowser"))) return true;
+        return tryStart(ctx, new Intent(Intent.ACTION_VIEW, uri));
+    }
+
+    private static boolean tryStart(Context ctx, Intent intent) {
         try {
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             ctx.startActivity(intent);
             return true;
         } catch (Exception e) {

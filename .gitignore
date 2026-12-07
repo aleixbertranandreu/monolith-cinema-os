@@ -17,8 +17,11 @@ local.properties
 *.keystore
 *.jks
 
-# OS / Editor / Scratch
+# OS / Editor / Scratch / User photos
 .DS_Store
 *.log
 *.tmp
 __pycache__/
+/*.jpeg
+/*.jpg
+/*.png

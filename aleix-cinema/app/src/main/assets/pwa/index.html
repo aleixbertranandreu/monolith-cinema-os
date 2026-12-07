@@ -328,9 +328,15 @@
 
       <div>
         <div class="card">
-          <h2>Calibración Óptica & Nitidez (3 m)</h2>
+          <h2>Enfoque Electrónico & Nitidez (3 m) <span id="focusPos">Pos --</span></h2>
           <div class="row" style="margin-bottom:8px">
-            <button class="primary" onclick="launchApp('focus_pattern')">🎯 Patrón de Enfoque 3m (Rueda Manual)</button>
+            <button onclick="api('/api/focus',{dir:'fast_out'}).then(()=>setTimeout(loadStats,550))">⏪ Enfoque −−</button>
+            <button onclick="api('/api/focus',{dir:'out'}).then(()=>setTimeout(loadStats,250))">🔍 Fino −</button>
+            <button onclick="api('/api/focus',{dir:'in'}).then(()=>setTimeout(loadStats,250))">🔎 Fino +</button>
+            <button onclick="api('/api/focus',{dir:'fast_in'}).then(()=>setTimeout(loadStats,550))">⏩ Enfoque ++</button>
+          </div>
+          <div class="row" style="margin-bottom:8px">
+            <button class="primary" onclick="launchApp('focus_pattern')">🎯 Patrón de Nitidez 1080p</button>
           </div>
           <div class="row" style="margin-bottom:12px">
             <button class="sm" onclick="launchApp('proj_brightness')">☀️ Panel Brillo/Imagen Nativo</button>
@@ -676,7 +682,7 @@
         $('stDpi').textContent = `${s.dpi} dpi (3m)`;
         $('stDisk').textContent = `${(s.storageFreeMb / 1024).toFixed(2)} GB`;
         $('stUsb').textContent = (s.usb && s.usb.length) ? s.usb.map(u => `USB: ${(u.freeMb/1024).toFixed(1)} GB`).join(' · ') : 'Sin USB conectado';
-        const fp = $('focusPos'); if (fp) fp.textContent = `Manual`;
+        const fp = $('focusPos'); if (fp) fp.textContent = `Motor: ${s.focusPos}`;
 
         if (s.pq) {
           ['cinema','night','vivid','neutral'].forEach(p => $('pq-' + p).classList.toggle('active-opt', s.pq.profile === p));
