@@ -157,9 +157,14 @@ public final class AleixRemoteServer {
                 try { contentLength = Long.parseLong(cl); } catch (Exception ignored) {}
             }
 
-            // Streaming binary upload endpoint (handles large APKs/videos with <20KB RAM)
+            // Streaming binary upload endpoints (handles large APKs/videos/wallpapers with <20KB RAM)
             if ("POST".equals(method) && "/api/upload".equals(path)) {
                 handleUpload(in, out, query, contentLength);
+                return;
+            }
+            if ("POST".equals(method) && "/api/wallpaper".equals(path)) {
+                boolean ok = AleixStudioTheme.saveCustomWallpaper(appCtx, in, contentLength);
+                sendJson(out, ok ? 200 : 400, "{\"ok\":" + ok + "}");
                 return;
             }
 
@@ -294,6 +299,25 @@ public final class AleixRemoteServer {
                     case "/api/airplay":
                         AleixBridge.setAirplay(req.optBoolean("enable", true));
                         res.put("ok", true);
+                        break;
+                    case "/api/theme":
+                        if (req.optBoolean("clearWallpaper", false)) {
+                            AleixStudioTheme.clearCustomWallpaper(appCtx);
+                        }
+                        if (req.has("theme")) {
+                            AleixStudioTheme.setThemeId(appCtx, req.optString("theme", "sapphire"));
+                        }
+                        res.put("ok", true);
+                        res.put("theme", AleixStudioTheme.getThemeId(appCtx));
+                        res.put("hasWallpaper", AleixStudioTheme.hasCustomWallpaper(appCtx));
+                        break;
+                    case "/api/stremio-server":
+                        AleixBridge.setStremioServer(appCtx,
+                                req.optString("mode", "local"),
+                                req.optString("host", ""));
+                        res.put("ok", true);
+                        res.put("mode", AleixStudioTheme.getStremioMode(appCtx));
+                        res.put("host", AleixStudioTheme.getPcHost(appCtx));
                         break;
                     case "/api/freeram":
                         AleixBridge.freeRam();

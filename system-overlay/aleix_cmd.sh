@@ -145,6 +145,28 @@ case "$cmd" in
       stop)  am force-stop io.github.jqssun.airplay >/dev/null 2>&1 || true ;;
     esac
     ;;
+  stremio_server)
+    case "$arg" in
+      http://[0-9a-zA-Z.-]*:11470/)
+        STREMIO_PREF=/data/data/com.stremio.one/shared_prefs/core.xml
+        if [ -f "$STREMIO_PREF" ]; then
+          am force-stop com.stremio.one >/dev/null 2>&1 || true
+          sleep 0.4
+          OWNER=$(stat -c '%u:%g' "$STREMIO_PREF" 2>/dev/null)
+          TMP_XML=/data/local/tmp/stremio_core.xml.tmp
+          sed "s|streamingServerUrl&quot;:&quot;[^&]*&quot;|streamingServerUrl\&quot;:\&quot;${arg}\&quot;|g" "$STREMIO_PREF" > "$TMP_XML"
+          if [ -s "$TMP_XML" ]; then
+            cat "$TMP_XML" > "$STREMIO_PREF"
+            [ -n "$OWNER" ] && chown "$OWNER" "$STREMIO_PREF" 2>/dev/null || true
+            chmod 0660 "$STREMIO_PREF" 2>/dev/null || true
+          fi
+          rm -f "$TMP_XML"
+          echo "$arg" > /data/local/tmp/aleix_stremio_server.conf
+          chmod 0666 /data/local/tmp/aleix_stremio_server.conf 2>/dev/null || true
+        fi
+        ;;
+    esac
+    ;;
   reboot)
     svc power reboot >/dev/null 2>&1 || reboot
     ;;

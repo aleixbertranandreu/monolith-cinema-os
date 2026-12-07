@@ -749,14 +749,22 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
      */
     private static int[] backdrop(Drawable live, int fallback) {
         int[] plate = iconPlate(live);
-        if (plate != null) return plate;
+        if (plate != null) {
+            // Prevent blinding pure-white/very-bright tiles (e.g. AirPlay / SimpMusic) in a dark bedroom cinema
+            int c0 = plate[0];
+            double lum = 0.299 * Color.red(c0) + 0.587 * Color.green(c0) + 0.114 * Color.blue(c0);
+            if (lum > 185.0) {
+                return new int[]{0xFF1A2233, 0xFF101522};
+            }
+            return plate;
+        }
         float[] hsv = new float[3];
         Color.colorToHSV(fallback, hsv);
         // Yellow darkened turns olive: lean it to amber instead.
         if (hsv[0] > 42f && hsv[0] < 70f && hsv[1] > 0.3f) hsv[0] = 36f;
-        hsv[2] = Math.min(hsv[2], 0.62f);
+        hsv[2] = Math.min(hsv[2], 0.56f);
         int top = Color.HSVToColor(hsv);
-        hsv[2] *= 0.6f;
+        hsv[2] *= 0.58f;
         return new int[]{top, Color.HSVToColor(hsv)};
     }
 

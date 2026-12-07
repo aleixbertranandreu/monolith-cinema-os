@@ -182,6 +182,9 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     private boolean animations;
     private boolean advancedEffects;
     private TextView greeting;
+    private TextView aleixBadge;
+    private View greetingBar;
+    private final Runnable studioThemeListener = this::applyAleixStudioTheme;
     private View clockBlock;
     private View btnInputs;
     /** config show_inputs_pill: false keeps the Inputs pill hidden even when the TV has inputs. */
@@ -521,6 +524,9 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         glass = findViewById(R.id.glass);
         glass.setStyle(cfg.glassStyle);
         if (festive) glass.setAccent(festival.accentColor());
+        aleixBadge = findViewById(R.id.aleixBadge);
+        greetingBar = findViewById(R.id.greetingBar);
+        com.gathin.tvhome.remote.AleixStudioTheme.registerListener(studioThemeListener);
         ambient = findViewById(R.id.ambient);
         // The glow is one bitmap, so its alpha can be applied while drawing it. Otherwise every frame of
         // a fade renders it into a full-screen offscreen buffer first.
@@ -549,6 +555,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         greeting = findViewById(R.id.greeting);
         clockBlock = findViewById(R.id.leftBlock);
         clockRefresh = new ClockRefresh(clockBlock);
+        applyAleixStudioTheme();
         greetingColor = greeting.getCurrentTextColor();
         if (!cfg.showGreeting) greeting.setVisibility(View.GONE);
         // Keep the other header layouts as designed: their extra lines change the block's centre.
@@ -2311,13 +2318,86 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             @Override
             public void run() {
                 if (statsBg != bg) return;
-                String line = readStatsLine();
+                CharSequence line = readAleixStatusLine();
                 handler.post(() -> {
                     if (showStats && stats != null && statsBg == bg) stats.setText(line);
                 });
                 if (statsBg == bg) bg.postDelayed(this, STATS_MS);
             }
         });
+    }
+
+    private void applyAleixStudioTheme() {
+        com.gathin.tvhome.remote.AleixStudioTheme.Palette pal =
+                com.gathin.tvhome.remote.AleixStudioTheme.getPalette(this);
+        if (root != null) {
+            root.setBackground(com.gathin.tvhome.remote.AleixStudioTheme.buildBackdropDrawable(this));
+        }
+        if (aleixBadge != null) {
+            aleixBadge.setBackground(com.gathin.tvhome.remote.AleixStudioTheme.buildBadgeDrawable(pal, density));
+            aleixBadge.setTextColor(pal.accentText);
+        }
+        if (greetingBar != null) {
+            greetingBar.setBackgroundColor(pal.accent);
+        }
+        if (glass != null && !festive) {
+            glass.setAccent(pal.accent);
+        }
+    }
+
+    private CharSequence readAleixStatusLine() {
+        android.text.SpannableStringBuilder sb = new android.text.SpannableStringBuilder();
+        com.gathin.tvhome.remote.AleixStudioTheme.Palette pal =
+                com.gathin.tvhome.remote.AleixStudioTheme.getPalette(this);
+        String pcHost = com.gathin.tvhome.remote.AleixStudioTheme.getPcHost(this);
+        boolean stremioPcUp = com.gathin.tvhome.remote.AleixStudioTheme.probePort(pcHost, 11470, 220);
+        boolean sunshineUp = stremioPcUp || com.gathin.tvhome.remote.AleixStudioTheme.probePort(pcHost, 47989, 220);
+        boolean pcOnline = stremioPcUp || sunshineUp;
+
+        int s0 = sb.length();
+        sb.append(pcOnline ? "● PC ONLINE" : "○ PC OFF");
+        sb.setSpan(new ForegroundColorSpan(pcOnline ? 0xFF4ADE80 : 0x80FFFFFF),
+                s0, sb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+
+        if ("pc".equals(com.gathin.tvhome.remote.AleixStudioTheme.getStremioMode(this))) {
+            sb.append("   ·   ");
+            int s1 = sb.length();
+            sb.append(stremioPcUp ? "⚡ STREMIO PC 21GB+" : "⚡ STREMIO PC (OFF)");
+            sb.setSpan(new ForegroundColorSpan(stremioPcUp ? pal.accentText : 0xFFFBBF24),
+                    s1, sb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        }
+
+        // USB drive indicator if plugged in
+        File[] mounts = new File("/storage").listFiles();
+        if (mounts != null) {
+            for (File m : mounts) {
+                String n = m.getName();
+                if ("emulated".equals(n) || "self".equals(n) || !m.isDirectory() || !m.canRead()) continue;
+                try {
+                    long gb = m.getUsableSpace() / (1024L * 1024L * 1024L);
+                    sb.append("   ·   ");
+                    int sUsb = sb.length();
+                    sb.append("USB ").append(String.valueOf(gb)).append(" GB");
+                    sb.setSpan(new ForegroundColorSpan(0xFF38BDF8), sUsb, sb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                    break;
+                } catch (Exception ignored) {}
+            }
+        }
+
+        long[] mem = memUsedOfTotalMb();
+        if (mem != null && mem[1] > 0) {
+            long freeMb = Math.max(0, mem[1] - mem[0]);
+            sb.append("   ·   ").append(String.valueOf(freeMb)).append(" MB libres");
+        }
+        try (java.io.BufferedReader br = new java.io.BufferedReader(
+                new java.io.FileReader("/sys/class/thermal/thermal_zone0/temp"))) {
+            String t = br.readLine();
+            if (t != null) {
+                int c = Math.round(Integer.parseInt(t.trim()) / 1000f);
+                sb.append("   ·   ").append(String.valueOf(c)).append("°C");
+            }
+        } catch (Exception ignored) {}
+        return sb;
     }
 
     private void stopStats() {

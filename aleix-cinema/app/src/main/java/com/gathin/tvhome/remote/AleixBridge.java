@@ -242,6 +242,17 @@ public final class AleixBridge {
         sendCommand("airplay " + (enable ? "start" : "stop"));
     }
 
+    public static void setStremioServer(Context ctx, String mode, String pcHost) {
+        if (pcHost != null && !pcHost.trim().isEmpty()) {
+            AleixStudioTheme.setPcHost(ctx, pcHost);
+        }
+        String host = AleixStudioTheme.getPcHost(ctx);
+        boolean usePc = "pc".equals(mode);
+        AleixStudioTheme.setStremioMode(ctx, usePc ? "pc" : "local");
+        String url = usePc ? ("http://" + host + ":11470/") : "http://127.0.0.1:11470/";
+        sendCommand("stremio_server " + url);
+    }
+
     public static void freeRam() {
         sendCommand("freeram");
     }
@@ -570,6 +581,20 @@ public final class AleixBridge {
             root.put("keystoneCoords", ksSaved);
             root.put("lampMode", currentLampMode);
             root.put("airplayRunning", isProcessRunning(ctx, "io.github.jqssun.airplay"));
+
+            // Studio Theme, Wallpaper & PC/Stremio Server state
+            String pcHost = AleixStudioTheme.getPcHost(ctx);
+            boolean stremioServerUp = AleixStudioTheme.probePort(pcHost, 11470, 220);
+            boolean sunshineUp = AleixStudioTheme.probePort(pcHost, 47989, 220);
+            root.put("theme", AleixStudioTheme.getThemeId(ctx));
+            root.put("hasWallpaper", AleixStudioTheme.hasCustomWallpaper(ctx));
+            root.put("pcHost", pcHost);
+            root.put("pcOnline", stremioServerUp || sunshineUp);
+            root.put("sunshineOnline", sunshineUp);
+            root.put("stremioServerOnline", stremioServerUp);
+            root.put("stremioMode", AleixStudioTheme.getStremioMode(ctx));
+            root.put("stremioUrl", "pc".equals(AleixStudioTheme.getStremioMode(ctx))
+                    ? ("http://" + pcHost + ":11470/") : "http://127.0.0.1:11470/");
         } catch (Exception ignored) {
         }
         return root;

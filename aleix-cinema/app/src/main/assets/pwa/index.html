@@ -269,9 +269,22 @@
   <section id="tab-apps" class="tab-panel">
     <div class="grid-2">
       <div class="card">
-        <h2>Portátil & iPhone</h2>
+        <h2>Portátil, Juegos & Stremio 21 GB+ <span id="pcBadge" style="font-size:0.75rem;color:var(--muted)">Comprobando…</span></h2>
         <div class="row" style="margin-bottom:10px">
-          <button class="primary" onclick="launchApp('com.limelight')">🖥 Jugar / Portátil (Moonlight)</button>
+          <button class="primary" onclick="launchApp('com.limelight')">🖥 Clonar / Jugar PC (Moonlight)</button>
+        </div>
+        <div style="margin-bottom:10px;padding:10px;border-radius:12px;background:#0c101a;border:1px solid var(--border)">
+          <div style="font-size:0.76rem;color:var(--muted);margin-bottom:6px;display:flex;justify-content:space-between">
+            <span>SERVIDOR STREMIO (PELIS 21 GB+ SIN ESPACIO EN PROYECTOR)</span>
+            <span id="stremioSrvState">--</span>
+          </div>
+          <div class="row" style="margin-bottom:8px">
+            <input id="pcHostInput" type="text" placeholder="IP del PC (ej. 192.168.1.137)" style="padding:8px 10px;font-size:0.86rem" />
+          </div>
+          <div class="row">
+            <button id="btnStremioPc" class="sm" onclick="setStremioServer('pc')">⚡ Usar PC (21 GB+)</button>
+            <button id="btnStremioLocal" class="sm" onclick="setStremioServer('local')">📺 Modo Local</button>
+          </div>
         </div>
         <div class="row">
           <button id="btnAirplayOn" onclick="toggleAirplay(true)">📱 Activar AirPlay 2</button>
@@ -359,6 +372,25 @@
             <button id="ks-saved" class="sm active-opt" onclick="setKeystone('saved')">📐 Guardado</button>
             <button id="ks-zero" class="sm" onclick="setKeystone('zero')">⬜ Recto 0</button>
             <button class="sm" onclick="launchApp('proj_keystone')">⚙ Proyección Nativa</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Estética Aleix Cinema (0% CPU · Vivo)</h2>
+          <div class="row" style="margin-bottom:8px">
+            <button id="th-sapphire" class="sm" onclick="setStudioTheme('sapphire')">🌌 Zafiro</button>
+            <button id="th-amber" class="sm" onclick="setStudioTheme('amber')">🎞 IMAX Ámbar</button>
+            <button id="th-crimson" class="sm" onclick="setStudioTheme('crimson')">🔴 Carmesí</button>
+          </div>
+          <div class="row" style="margin-bottom:12px">
+            <button id="th-emerald" class="sm" onclick="setStudioTheme('emerald')">🌲 Esmeralda</button>
+            <button id="th-oled" class="sm" onclick="setStudioTheme('oled')">⬛ Negro Puro</button>
+          </div>
+          <div style="font-size:0.75rem;color:var(--muted);margin-bottom:6px">FONDO PROPIO (AUTO-OPTIMIZADO A ~1 MB RAM)</div>
+          <input id="wpPick" type="file" accept="image/*" style="width:100%;margin-bottom:8px;color:var(--muted);font-size:0.82rem" />
+          <div class="row">
+            <button class="sm primary" onclick="uploadWallpaper()">🖼 Aplicar Foto</button>
+            <button id="btnClearWp" class="sm danger" onclick="clearWallpaper()">🗑 Quitar Foto</button>
           </div>
         </div>
 
@@ -507,6 +539,44 @@
       api('/api/airplay', { enable }).then(() => {
         toast(enable ? 'AirPlay 2 activado' : 'AirPlay 2 detenido (0 MB)');
         setTimeout(loadStats, 800);
+      });
+    }
+
+    function setStudioTheme(theme) {
+      api('/api/theme', { theme }).then(() => {
+        toast('Ambiente aplicado en pantalla');
+        setTimeout(loadStats, 250);
+      });
+    }
+
+    function uploadWallpaper() {
+      const f = $('wpPick').files[0];
+      if (!f) { toast('Elige una foto primero'); return; }
+      toast('Optimizando fondo…');
+      fetch('/api/wallpaper', { method: 'POST', body: f })
+        .then(r => r.json())
+        .then(d => {
+          $('wpPick').value = '';
+          toast(d.ok ? '¡Fondo personal aplicado!' : 'Imagen no válida');
+          loadStats();
+        })
+        .catch(() => toast('Error al subir fondo'));
+    }
+
+    function clearWallpaper() {
+      api('/api/theme', { clearWallpaper: true }).then(() => {
+        toast('Fondo restaurado al ambiente de estudio');
+        loadStats();
+      });
+    }
+
+    function setStremioServer(mode) {
+      const host = ($('pcHostInput').value || '').trim();
+      api('/api/stremio-server', { mode, host }).then(d => {
+        toast(mode === 'pc'
+          ? `Stremio desviado a PC (${d.host}:11470)`
+          : 'Stremio en modo local del proyector');
+        setTimeout(loadStats, 500);
       });
     }
 
@@ -728,6 +798,26 @@
         $('ks-saved').classList.toggle('active-opt', s.keystoneMode !== 'zero');
         $('ks-zero').classList.toggle('active-opt', s.keystoneMode === 'zero');
         $('btnAirplayOn').classList.toggle('active-opt', !!s.airplayRunning);
+
+        // Studio theme & PC / Stremio server sync
+        ['sapphire','amber','crimson','emerald','oled'].forEach(t => {
+          const el = $('th-' + t);
+          if (el) el.classList.toggle('active-opt', s.theme === t);
+        });
+        if ($('btnClearWp')) $('btnClearWp').style.opacity = s.hasWallpaper ? '1' : '0.45';
+        if ($('pcHostInput') && document.activeElement !== $('pcHostInput') && s.pcHost) {
+          $('pcHostInput').value = s.pcHost;
+        }
+        if ($('pcBadge')) {
+          $('pcBadge').textContent = s.pcOnline ? `● PC Online (${s.pcHost})` : `○ PC Offline (${s.pcHost || '--'})`;
+          $('pcBadge').style.color = s.pcOnline ? '#4ade80' : 'var(--muted)';
+        }
+        if ($('stremioSrvState')) {
+          $('stremioSrvState').textContent = s.stremioServerOnline ? '● PC :11470 activo' : '○ PC :11470 apagado';
+          $('stremioSrvState').style.color = s.stremioServerOnline ? '#4ade80' : 'var(--muted)';
+        }
+        if ($('btnStremioPc')) $('btnStremioPc').classList.toggle('active-opt', s.stremioMode === 'pc');
+        if ($('btnStremioLocal')) $('btnStremioLocal').classList.toggle('active-opt', s.stremioMode !== 'pc');
       } catch (e) {
         $('connDot').classList.add('offline');
         $('hdrPill').textContent = 'Desconectado';
