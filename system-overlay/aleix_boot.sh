@@ -86,10 +86,12 @@ setprop persist.vendor.sys.aipq true 2>/dev/null || true
 setprop persist.sys.sf.color_saturation "${SATURATION:-1.08}" 2>/dev/null || true
 service call SurfaceFlinger 1022 f "${SATURATION:-1.08}" >/dev/null 2>&1 || true
 
-# 6. Restore custom 4-corner keystone if saved & keep ADB accessible on home Wi-Fi
+# 6. Restore custom 4-corner keystone if saved, keep PWA foreground service un-killable & ADB ready
 if [ -f /data/local/tmp/aleix_keystone.conf ]; then
   setprop persist.vendor.hwc.keystone "$(cat /data/local/tmp/aleix_keystone.conf)" 2>/dev/null || true
 fi
+dumpsys deviceidle whitelist +com.gathin.tvhome >/dev/null 2>&1 || true
+am start-foreground-service -n com.gathin.tvhome/.remote.AleixRemoteService >/dev/null 2>&1 || true
 setprop persist.adb.tls_server.enable 1 2>/dev/null || true
 
 echo "Boot tuning complete: profile=$PROFILE bright=$BRIGHTNESS contrast=$CONTRAST sat=$SATURATION" >> "$LOG"
