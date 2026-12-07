@@ -9,7 +9,6 @@ ADB="adb -s $ADB_TARGET"
 PACKAGES=(
   com.jixin.ota
   com.jixin.analytics
-  com.jixin.dispatcher
   com.jixin.factorytest
   com.jixin.guide
   com.jixin.music
