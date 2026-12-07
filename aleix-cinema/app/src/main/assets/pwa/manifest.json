@@ -1,12 +1,10 @@
 {
-  "name": "Aleix Cinema Remote",
-  "short_name": "Aleix Cinema",
-  "description": "Control total, imagen hardware y centro multimedia para Aleix Cinema OS",
+  "name": "Monolith Cinema Control",
+  "short_name": "Monolith",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#090b10",
-  "theme_color": "#090b10",
-  "orientation": "portrait-primary",
+  "background_color": "#09090B",
+  "theme_color": "#09090B",
   "icons": [
     {
       "src": "/icon.svg",

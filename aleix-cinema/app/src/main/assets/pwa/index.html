@@ -1,16 +1,16 @@
 <!doctype html>
-<html lang="es">
+<html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Aleix Cinema" />
+  <meta name="apple-mobile-web-app-title" content="Monolith Cinema" />
   <meta name="theme-color" content="#09090B" />
   <link rel="manifest" href="/manifest.json" />
   <link rel="icon" href="/icon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="/icon.svg" />
-  <title>Aleix Cinema · Control</title>
+  <title>Monolith Cinema · Control</title>
   <style>
     @font-face { font-family: 'Geist'; src: url('/fonts/Geist-Regular.woff2') format('woff2'); font-weight: 400; font-display: swap; }
     @font-face { font-family: 'Geist'; src: url('/fonts/Geist-Medium.woff2') format('woff2'); font-weight: 500; font-display: swap; }
@@ -28,7 +28,6 @@
       --ink-muted: #A1A1AA;
       --ink-dim: #71717A;
       --accent: #E5484D;
-      --accent-soft: rgba(229, 72, 77, 0.14);
       --platinum: #F4F4F5;
       --platinum-ink: #09090B;
       --ease: cubic-bezier(0.32, 0.72, 0, 1);
@@ -49,9 +48,10 @@
       min-height: 100dvh;
       overflow-x: hidden;
       overscroll-behavior: none;
+      scrollbar-width: none;
     }
+    html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; }
 
-    /* Architectural overhead studio wash + subtle fixed film grain */
     body::before {
       content: '';
       position: fixed; inset: 0; pointer-events: none; z-index: 0;
@@ -69,7 +69,6 @@
       padding: calc(env(safe-area-inset-top) + 18px) 16px calc(env(safe-area-inset-bottom) + 96px);
     }
 
-    /* Header */
     header {
       display: flex; align-items: flex-end; justify-content: space-between; gap: 16px;
       margin-bottom: 22px; padding-bottom: 16px;
@@ -107,7 +106,7 @@
       width: min(420px, calc(100vw - 28px));
       padding: 5px;
       border-radius: 999px;
-      background: rgba(17, 17, 21, 0.86);
+      background: rgba(17, 17, 21, 0.88);
       backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
       border: 1px solid var(--hairline-hi);
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255,255,255,0.08);
@@ -132,12 +131,10 @@
         position: static; transform: none; width: fit-content;
         margin: 0 0 24px; grid-template-columns: repeat(4, auto);
       }
-      .island-nav button {
-        flex-direction: row; padding: 9px 18px; gap: 8px;
-      }
+      .island-nav button { flex-direction: row; padding: 9px 18px; gap: 8px; }
     }
 
-    /* Double-Bezel (Doppelrand) Machined Cards */
+    /* Double-Bezel Machined Cards */
     .shell {
       background: var(--shell);
       border: 1px solid var(--hairline);
@@ -179,7 +176,6 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
-    /* Buttons */
     button {
       font-family: 'Geist', sans-serif; font-size: 0.86rem; font-weight: 500;
       color: var(--ink); background: var(--elevated);
@@ -199,7 +195,6 @@
       border-color: transparent; font-weight: 600;
     }
     button.primary:hover { background: #FFFFFF; }
-
     button.active-opt {
       background: var(--platinum); color: var(--platinum-ink);
       border-color: var(--platinum); font-weight: 600;
@@ -210,9 +205,7 @@
       color: #FDA4AF;
     }
     button.danger:hover { background: rgba(229, 72, 77, 0.16); border-color: rgba(229, 72, 77, 0.45); }
-    button.sm {
-      padding: 9px 12px; font-size: 0.78rem; border-radius: 9px;
-    }
+    button.sm { padding: 9px 12px; font-size: 0.78rem; border-radius: 9px; }
     button.mono {
       font-family: 'Geist Mono', monospace; font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase;
     }
@@ -220,7 +213,7 @@
     .row { display: flex; gap: 8px; flex-wrap: wrap; }
     .row > * { flex: 1; min-width: 0; }
 
-    /* Machined Hardware D-Pad (Braun / Siri Remote inspired) */
+    /* Machined Hardware D-Pad */
     .pad-stage {
       width: 244px; height: 244px; margin: 6px auto 20px;
       border-radius: 36px; padding: 6px;
@@ -243,7 +236,6 @@
     }
     .pad-grid .empty { visibility: hidden; pointer-events: none; }
 
-    /* Trackpad */
     .trackpad {
       height: 148px; border-radius: 13px;
       background: linear-gradient(180deg, #121216, #0A0A0D);
@@ -257,7 +249,6 @@
       color: var(--ink-dim); letter-spacing: 0.08em; text-transform: uppercase;
     }
 
-    /* Inputs */
     label.field-lbl {
       display: block; font-family: 'Geist Mono', monospace; font-size: 0.66rem;
       letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-dim);
@@ -276,7 +267,6 @@
       background: #09090C; border: 1px dashed var(--hairline-hi); border-radius: var(--r-ctrl);
     }
 
-    /* Sliders */
     .slider-row { margin-bottom: 16px; }
     .slider-head {
       display: flex; justify-content: space-between; align-items: baseline;
@@ -286,11 +276,8 @@
       font-family: 'Geist Mono', monospace; font-size: 0.78rem;
       color: var(--ink); font-variant-numeric: tabular-nums;
     }
-    input[type="range"] {
-      width: 100%; accent-color: var(--platinum); height: 4px; cursor: pointer;
-    }
+    input[type="range"] { width: 100%; accent-color: var(--platinum); height: 4px; cursor: pointer; }
 
-    /* Destination monolith grid in Apps tab */
     .apps-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 8px; }
     .app-tile {
       flex-direction: column; align-items: flex-start; justify-content: space-between;
@@ -304,57 +291,32 @@
     .app-tile .nm { font-size: 0.92rem; font-weight: 500; letter-spacing: -0.01em; margin-top: 10px; }
     .app-tile .pkg { font-family: 'Geist Mono', monospace; font-size: 0.62rem; color: var(--ink-dim); text-transform: uppercase; letter-spacing: 0.08em; margin-top: 2px; }
 
-    /* Telemetry Grid */
     .stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 14px; }
-    .stat-box {
-      background: #09090C; border: 1px solid var(--hairline);
-      border-radius: 12px; padding: 13px;
-    }
-    .stat-box .lbl {
-      font-family: 'Geist Mono', monospace; font-size: 0.64rem;
-      color: var(--ink-dim); text-transform: uppercase; letter-spacing: 0.14em;
-    }
-    .stat-box .val {
-      font-family: 'Geist Mono', monospace; font-size: 1.08rem; font-weight: 400;
-      margin-top: 6px; font-variant-numeric: tabular-nums; color: var(--ink);
-    }
-    .stat-box .sub {
-      font-family: 'Geist Mono', monospace; font-size: 0.66rem;
-      color: var(--ink-dim); margin-top: 3px;
-    }
+    .stat-box { background: #09090C; border: 1px solid var(--hairline); border-radius: 12px; padding: 13px; }
+    .stat-box .lbl { font-family: 'Geist Mono', monospace; font-size: 0.64rem; color: var(--ink-dim); text-transform: uppercase; letter-spacing: 0.14em; }
+    .stat-box .val { font-family: 'Geist Mono', monospace; font-size: 1.08rem; margin-top: 6px; font-variant-numeric: tabular-nums; color: var(--ink); }
+    .stat-box .sub { font-family: 'Geist Mono', monospace; font-size: 0.66rem; color: var(--ink-dim); margin-top: 3px; }
 
-    /* Sub-panel */
-    .subpanel {
-      background: #09090C; border: 1px solid var(--hairline);
-      border-radius: 13px; padding: 14px; margin-bottom: 12px;
-    }
+    .subpanel { background: #09090C; border: 1px solid var(--hairline); border-radius: 13px; padding: 14px; margin-bottom: 12px; }
     .subpanel-head {
       display: flex; justify-content: space-between; align-items: center; gap: 8px;
       font-family: 'Geist Mono', monospace; font-size: 0.66rem;
-      letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-dim);
-      margin-bottom: 10px;
+      letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-dim); margin-bottom: 10px;
     }
     .live-pill {
       display: inline-flex; align-items: center; gap: 6px;
       font-family: 'Geist Mono', monospace; font-size: 0.66rem;
       letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-muted);
     }
-    .live-pill i {
-      display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #52525B;
-    }
+    .live-pill i { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #52525B; }
     .live-pill.on { color: var(--ink); }
-    .live-pill.on i { background: var(--accent); }
+    .live-pill.on i { background: var(--ink); }
 
-    /* Palette swatches */
     .swatch-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 14px; }
     .swatch-btn { justify-content: flex-start; padding: 10px 12px; font-size: 0.8rem; }
     .swatch-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; border: 1px solid rgba(255,255,255,0.25); }
 
-    /* Files list */
-    .file-item {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      padding: 11px 0; border-bottom: 1px solid var(--hairline);
-    }
+    .file-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 0; border-bottom: 1px solid var(--hairline); }
     .file-item:last-child { border-bottom: none; }
     .file-meta { min-width: 0; flex: 1; }
     .file-meta .fn { font-size: 0.86rem; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -364,7 +326,6 @@
     .progress-bar { height: 4px; border-radius: 999px; background: #1B1B20; overflow: hidden; margin-top: 10px; display: none; }
     .progress-bar > div { height: 100%; width: 0%; background: var(--platinum); transition: width 150ms linear; }
 
-    /* Toast */
     .toast {
       position: fixed; top: calc(env(safe-area-inset-top) + 16px); left: 50%;
       transform: translate(-50%, -8px);
@@ -377,7 +338,6 @@
     }
     .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
-    /* Reconnect Overlay */
     .reconn {
       position: fixed; inset: 0; background: rgba(9, 9, 11, 0.94);
       backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
@@ -385,11 +345,8 @@
       z-index: 80; text-align: center; padding: 24px;
     }
     .reconn.show { display: flex; }
-    .pulse-ring {
-      width: 12px; height: 12px; border-radius: 50%; background: var(--accent);
-      animation: pulse 1.4s ease-in-out infinite;
-    }
-    @keyframes pulse { 0%,100%{ opacity: 1; transform: scale(1); } 50%{ opacity: 0.35; transform: scale(0.75); } }
+    .pulse-ring { width: 10px; height: 10px; border-radius: 50%; background: var(--platinum); animation: pulse 1.4s ease-in-out infinite; }
+    @keyframes pulse { 0%,100%{ opacity: 1; transform: scale(1); } 50%{ opacity: 0.3; transform: scale(0.75); } }
 
     .divider { height: 1px; background: var(--hairline); margin: 14px 0; }
 
@@ -410,8 +367,8 @@
   <div id="toast" class="toast"></div>
   <div id="reconn" class="reconn">
     <div class="pulse-ring"></div>
-    <div style="font-size:1rem;font-weight:500;letter-spacing:-0.01em">Reconectando con Aleix Cinema</div>
-    <div id="reconnSub" style="font-family:'Geist Mono',monospace;font-size:0.72rem;color:var(--ink-dim)">Esperando enlace en Android-2.local:8080</div>
+    <div style="font-size:1rem;font-weight:500;letter-spacing:-0.01em">Reconnecting to Monolith Cinema</div>
+    <div id="reconnSub" style="font-family:'Geist Mono',monospace;font-size:0.72rem;color:var(--ink-dim)">Waiting for Android-2.local:8080</div>
   </div>
 
   <div class="wrap">
@@ -423,267 +380,267 @@
             <rect x="6.5" y="1" width="11.5" height="2" fill="#F4F4F5" opacity="0.45"/>
             <rect x="6.5" y="5" width="7.5" height="6" fill="#F4F4F5" opacity="0.22"/>
           </svg>
-          ALEIX CINEMA
+          <span id="hdrBrand">MONOLITH CINEMA</span>
         </div>
-        <div id="hdrSub" class="brand-sub">NK-TV350009 · 1080P · Conectando</div>
+        <div id="hdrSub" class="brand-sub">NK-TV350009 · 1920×1080 · Connecting</div>
       </div>
       <div id="hdrPill" class="telemetry-chip">-- °C · -- MB</div>
     </header>
 
-    <nav class="island-nav" aria-label="Navegación principal">
+    <nav class="island-nav" aria-label="Main navigation">
       <button class="active" data-tab="remote">
         <svg viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="4"/><circle cx="12" cy="10" r="2.2"/><line x1="10" y1="16" x2="14" y2="16"/></svg>
-        Mando
+        Remote
       </button>
       <button data-tab="apps">
         <svg viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>
-        Fuentes
+        Sources
       </button>
       <button data-tab="image">
         <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/><line x1="12" y1="4.5" x2="12" y2="19.5"/><path d="M12 4.5 A7.5 7.5 0 0 1 12 19.5" fill="currentColor" opacity="0.22" stroke="none"/></svg>
-        Imagen
+        Display
       </button>
       <button data-tab="system">
         <svg viewBox="0 0 24 24"><line x1="4" y1="7" x2="20" y2="7"/><circle cx="9" cy="7" r="2" fill="var(--bg)"/><line x1="4" y1="17" x2="20" y2="17"/><circle cx="15" cy="17" r="2" fill="var(--bg)"/></svg>
-        Sistema
+        System
       </button>
     </nav>
 
-    <!-- TAB 1: MANDO -->
+    <!-- TAB 1: REMOTE -->
     <main id="tab-remote" class="tab-panel active">
       <div class="grid-2">
         <div class="shell"><div class="core">
           <div class="card-head">
-            <h2 class="card-title">Control direccional</h2>
-            <span class="card-meta">FLECHAS / ENTER</span>
+            <h2 class="card-title">Directional control</h2>
+            <span class="card-meta">ARROWS / ENTER</span>
           </div>
           <div class="pad-stage">
             <div class="pad-grid">
               <div class="empty"></div>
-              <button aria-label="Arriba" onclick="sendKey(19)"><svg viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></svg></button>
+              <button aria-label="Up" onclick="sendKey(19)"><svg viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></svg></button>
               <div class="empty"></div>
-              <button aria-label="Izquierda" onclick="sendKey(21)"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg></button>
+              <button aria-label="Left" onclick="sendKey(21)"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg></button>
               <button class="ok" onclick="sendKey(23)">OK</button>
-              <button aria-label="Derecha" onclick="sendKey(22)"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></button>
+              <button aria-label="Right" onclick="sendKey(22)"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></button>
               <div class="empty"></div>
-              <button aria-label="Abajo" onclick="sendKey(20)"><svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></button>
+              <button aria-label="Down" onclick="sendKey(20)"><svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></button>
               <div class="empty"></div>
             </div>
           </div>
           <div class="row" style="margin-bottom:8px">
-            <button class="mono" onclick="sendKey(4)">Atrás</button>
-            <button class="mono" onclick="sendKey(3)">Inicio</button>
-            <button class="mono" onclick="sendKey(82)">Menú</button>
+            <button class="mono" onclick="sendKey(4)">Back</button>
+            <button class="mono" onclick="sendKey(3)">Home</button>
+            <button class="mono" onclick="sendKey(82)">Menu</button>
           </div>
           <div class="row" style="margin-bottom:8px">
             <button class="mono" onclick="sendKey(25)">Vol −</button>
-            <button class="mono" onclick="sendKey(164)">Silencio</button>
+            <button class="mono" onclick="sendKey(164)">Mute</button>
             <button class="mono" onclick="sendKey(24)">Vol +</button>
           </div>
           <div class="row">
-            <button aria-label="Anterior" onclick="sendKey(88)"><svg viewBox="0 0 24 24"><polygon points="19 20 9 12 19 4 19 20"/><line x1="5" y1="5" x2="5" y2="19"/></svg></button>
-            <button class="primary mono" onclick="sendKey(85)">Play / Pausa</button>
-            <button aria-label="Siguiente" onclick="sendKey(87)"><svg viewBox="0 0 24 24"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></svg></button>
+            <button aria-label="Previous" onclick="sendKey(88)"><svg viewBox="0 0 24 24"><polygon points="19 20 9 12 19 4 19 20"/><line x1="5" y1="5" x2="5" y2="19"/></svg></button>
+            <button class="primary mono" onclick="sendKey(85)">Play / Pause</button>
+            <button aria-label="Next" onclick="sendKey(87)"><svg viewBox="0 0 24 24"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></svg></button>
           </div>
         </div></div>
 
         <div>
           <div class="shell"><div class="core">
             <div class="card-head">
-              <h2 class="card-title">Superficie táctil</h2>
+              <h2 class="card-title">Touch surface</h2>
               <span id="tpCoord" class="card-meta">1920 × 1080</span>
             </div>
             <div id="trackpad" class="trackpad">
-              <div>Desliza para mover · Toca para pulsar</div>
-              <small>Netflix y aplicaciones táctiles</small>
+              <div>Swipe to scroll · Tap to click</div>
+              <small>Netflix & touch-enabled apps</small>
             </div>
             <div class="row" style="margin-top:12px">
-              <button class="sm mono" onclick="api('/api/ambient',{enable:true})">Reloj</button>
-              <button class="sm mono" onclick="api('/api/lamp',{mode:'off'}).then(()=>toast('Lámpara apagada'))">Lámpara Off</button>
-              <button class="sm mono danger" onclick="api('/api/sleep')">Suspender</button>
+              <button class="sm mono" onclick="api('/api/ambient',{enable:true})">Clock</button>
+              <button class="sm mono" onclick="api('/api/lamp',{mode:'off'}).then(()=>toast('Lamp off'))">Lamp Off</button>
+              <button class="sm mono danger" onclick="api('/api/sleep')">Sleep</button>
             </div>
           </div></div>
 
           <div class="shell"><div class="core">
             <div class="card-head">
-              <h2 class="card-title">Entrada de texto</h2>
-              <span class="card-meta">DIRECTO</span>
+              <h2 class="card-title">Direct keyboard</h2>
+              <span class="card-meta">INSTANT INPUT</span>
             </div>
-            <label class="field-lbl" for="txtInput">Texto o búsqueda</label>
-            <input id="txtInput" type="text" placeholder="Escribe para Stremio o YouTube" style="margin-bottom:10px" />
+            <label class="field-lbl" for="txtInput">Text or search query</label>
+            <input id="txtInput" type="text" placeholder="Type for Stremio or YouTube" style="margin-bottom:10px" />
             <div class="row">
-              <button class="sm" onclick="sendTyped(false)">Escribir</button>
-              <button class="sm primary" onclick="sendTyped(true)">Enviar y buscar</button>
-              <button class="sm mono" onclick="sendKey(67)">Borrar</button>
+              <button class="sm" onclick="sendTyped(false)">Type</button>
+              <button class="sm primary" onclick="sendTyped(true)">Send & Search</button>
+              <button class="sm mono" onclick="sendKey(67)">Del</button>
             </div>
           </div></div>
         </div>
       </div>
     </main>
 
-    <!-- TAB 2: FUENTES & PC -->
+    <!-- TAB 2: SOURCES -->
     <section id="tab-apps" class="tab-panel">
       <div class="grid-2">
         <div class="shell"><div class="core">
           <div class="card-head">
-            <h2 class="card-title">Estación PC y servidor en red</h2>
-            <span id="pcBadge" class="live-pill"><i></i>Comprobando</span>
+            <h2 class="card-title">Workstation & network server</h2>
+            <span id="pcBadge" class="live-pill"><i></i>Checking</span>
           </div>
           <div class="row" style="margin-bottom:12px">
-            <button class="primary" onclick="launchApp('com.limelight')">Abrir escritorio / juegos (Moonlight)</button>
+            <button class="primary" onclick="launchApp('com.limelight')">Launch Desktop / Gaming (Moonlight)</button>
           </div>
           <div class="subpanel">
             <div class="subpanel-head">
-              <span>Servidor Stremio remoto</span>
+              <span>Remote Stremio server</span>
               <span id="stremioSrvState">--</span>
             </div>
-            <label class="field-lbl" for="pcHostInput">Dirección IP local del ordenador</label>
+            <label class="field-lbl" for="pcHostInput">Workstation LAN IP</label>
             <input id="pcHostInput" type="text" placeholder="192.168.1.137" style="margin-bottom:10px" />
             <div class="row">
-              <button id="btnStremioPc" class="sm" onclick="setStremioServer('pc')">Usar servidor PC</button>
-              <button id="btnStremioLocal" class="sm" onclick="setStremioServer('local')">Modo local</button>
+              <button id="btnStremioPc" class="sm" onclick="setStremioServer('pc')">Use PC Server</button>
+              <button id="btnStremioLocal" class="sm" onclick="setStremioServer('local')">Local Mode</button>
             </div>
           </div>
           <div class="row">
-            <button id="btnAirplayOn" class="sm" onclick="toggleAirplay(true)">Activar AirPlay 2</button>
-            <button id="btnAirplayOff" class="sm" onclick="toggleAirplay(false)">Detener AirPlay</button>
+            <button id="btnAirplayOn" class="sm" onclick="toggleAirplay(true)">Start AirPlay 2</button>
+            <button id="btnAirplayOff" class="sm" onclick="toggleAirplay(false)">Stop AirPlay</button>
           </div>
         </div></div>
 
         <div class="shell"><div class="core">
           <div class="card-head">
-            <h2 class="card-title">Enviar enlace</h2>
+            <h2 class="card-title">Cast link</h2>
             <span class="card-meta">YOUTUBE · STREAM · WEB</span>
           </div>
-          <label class="field-lbl" for="urlInput">URL directa</label>
+          <label class="field-lbl" for="urlInput">Direct URL</label>
           <input id="urlInput" type="url" placeholder="https://youtube.com/watch?v=..." style="margin-bottom:10px" />
-          <button class="primary" style="width:100%" onclick="sendUrl()">Reproducir en proyector</button>
+          <button class="primary" style="width:100%" onclick="sendUrl()">Open on projector</button>
         </div></div>
       </div>
 
       <div class="shell"><div class="core">
         <div class="card-head">
-          <h2 class="card-title">Destinos instalados</h2>
-          <button class="sm mono" onclick="loadApps()">Actualizar</button>
+          <h2 class="card-title">Installed destinations</h2>
+          <button class="sm mono" onclick="loadApps()">Refresh</button>
         </div>
         <div id="appsGrid" class="apps-grid"></div>
       </div></div>
     </section>
 
-    <!-- TAB 3: IMAGEN & ESTÉTICA -->
+    <!-- TAB 3: DISPLAY & AESTHETICS -->
     <section id="tab-image" class="tab-panel">
       <div class="grid-2">
         <div class="shell"><div class="core">
           <div class="card-head">
-            <h2 class="card-title">Calibración Amlogic Hardware</h2>
-            <span class="card-meta">3 METROS</span>
+            <h2 class="card-title">Amlogic hardware calibration</h2>
+            <span class="card-meta">AMVECM PQ</span>
           </div>
           <div class="swatch-grid">
-            <button id="pq-cinema" class="sm" onclick="setProfile('cinema')">Cine oscuro</button>
-            <button id="pq-night" class="sm" onclick="setProfile('night')">Noche suave</button>
-            <button id="pq-vivid" class="sm" onclick="setProfile('vivid')">Gaming vivo</button>
-            <button id="pq-neutral" class="sm" onclick="setProfile('neutral')">Neutro base</button>
+            <button id="pq-cinema" class="sm" onclick="setProfile('cinema')">Dark Cinema</button>
+            <button id="pq-night" class="sm" onclick="setProfile('night')">Soft Night</button>
+            <button id="pq-vivid" class="sm" onclick="setProfile('vivid')">Vivid Gaming</button>
+            <button id="pq-neutral" class="sm" onclick="setProfile('neutral')">Neutral Base</button>
           </div>
 
           <div class="slider-row">
-            <div class="slider-head"><span>Nivel de negro (Brillo)</span><span id="valBright">-6</span></div>
+            <div class="slider-head"><span>Black level (Brightness)</span><span id="valBright">-6</span></div>
             <input id="slBright" type="range" min="-30" max="30" value="-6" oninput="onSliderChange()" />
           </div>
           <div class="slider-row">
-            <div class="slider-head"><span>Contraste</span><span id="valContrast">14</span></div>
+            <div class="slider-head"><span>Contrast</span><span id="valContrast">14</span></div>
             <input id="slContrast" type="range" min="-30" max="30" value="14" oninput="onSliderChange()" />
           </div>
           <div class="slider-row">
-            <div class="slider-head"><span>Saturación cromática</span><span id="valSat">1.12</span></div>
+            <div class="slider-head"><span>Color saturation</span><span id="valSat">1.12</span></div>
             <input id="slSat" type="range" min="0.60" max="1.50" step="0.02" value="1.12" oninput="onSliderChange()" />
           </div>
 
           <div class="row">
-            <button id="tgLc" class="sm active-opt" onclick="togglePqFlag('lc')">Contraste local</button>
-            <button id="tgBlk" class="sm active-opt" onclick="togglePqFlag('blk')">Negros profundos</button>
+            <button id="tgLc" class="sm active-opt" onclick="togglePqFlag('lc')">Local Contrast</button>
+            <button id="tgBlk" class="sm active-opt" onclick="togglePqFlag('blk')">Black Ext</button>
             <button id="tgAisr" class="sm active-opt" onclick="togglePqFlag('aisr')">Super Res</button>
           </div>
 
           <div class="divider"></div>
           <div class="card-head" style="margin-bottom:10px">
-            <h2 class="card-title">Estética del proyector</h2>
-            <span class="card-meta">0% CPU</span>
+            <h2 class="card-title">Studio palettes</h2>
+            <span class="card-meta">0 MB GPU</span>
           </div>
           <div class="swatch-grid">
             <button id="th-leica" class="swatch-btn" onclick="setStudioTheme('leica')"><span class="swatch-dot" style="background:#E5484D"></span>Leica Noir</button>
-            <button id="th-platinum" class="swatch-btn" onclick="setStudioTheme('platinum')"><span class="swatch-dot" style="background:#94A3B8"></span>Aluminio Frío</button>
-            <button id="th-sage" class="swatch-btn" onclick="setStudioTheme('sage')"><span class="swatch-dot" style="background:#5FA387"></span>Estudio Salvia</button>
-            <button id="th-sand" class="swatch-btn" onclick="setStudioTheme('sand')"><span class="swatch-dot" style="background:#C8A87A"></span>Carbono y Arena</button>
+            <button id="th-platinum" class="swatch-btn" onclick="setStudioTheme('platinum')"><span class="swatch-dot" style="background:#94A3B8"></span>Cold Platinum</button>
+            <button id="th-sage" class="swatch-btn" onclick="setStudioTheme('sage')"><span class="swatch-dot" style="background:#5FA387"></span>Studio Sage</button>
+            <button id="th-sand" class="swatch-btn" onclick="setStudioTheme('sand')"><span class="swatch-dot" style="background:#C8A87A"></span>Carbon & Sand</button>
           </div>
           <div class="row" style="margin-bottom:12px">
-            <button id="th-monochrome" class="swatch-btn" onclick="setStudioTheme('monochrome')"><span class="swatch-dot" style="background:#F4F4F5"></span>Monocromo Suizo</button>
+            <button id="th-monochrome" class="swatch-btn" onclick="setStudioTheme('monochrome')"><span class="swatch-dot" style="background:#F4F4F5"></span>Swiss Monochrome</button>
           </div>
-          <label class="field-lbl" for="wpPick">Fotografía propia de fondo (auto-optimizada a 1 MB)</label>
+          <label class="field-lbl" for="wpPick">Custom backdrop photograph (auto-scaled RGB_565)</label>
           <input id="wpPick" type="file" accept="image/*" style="margin-bottom:8px" />
           <div class="row">
-            <button class="sm primary" onclick="uploadWallpaper()">Aplicar fondo</button>
-            <button id="btnClearWp" class="sm danger" onclick="clearWallpaper()">Restaurar estudio</button>
+            <button class="sm primary" onclick="uploadWallpaper()">Apply backdrop</button>
+            <button id="btnClearWp" class="sm danger" onclick="clearWallpaper()">Restore studio</button>
           </div>
         </div></div>
 
         <div>
           <div class="shell"><div class="core">
             <div class="card-head">
-              <h2 class="card-title">Óptica y geometría</h2>
+              <h2 class="card-title">Optics & geometry</h2>
               <span id="focusPos" class="card-meta">MOTOR --</span>
             </div>
             <div class="row" style="margin-bottom:8px">
-              <button class="sm mono" onclick="api('/api/focus',{dir:'fast_out'}).then(()=>setTimeout(loadStats,550))">− Rápido</button>
-              <button class="sm mono" onclick="api('/api/focus',{dir:'out'}).then(()=>setTimeout(loadStats,250))">− Fino</button>
-              <button class="sm mono" onclick="api('/api/focus',{dir:'in'}).then(()=>setTimeout(loadStats,250))">+ Fino</button>
-              <button class="sm mono" onclick="api('/api/focus',{dir:'fast_in'}).then(()=>setTimeout(loadStats,550))">+ Rápido</button>
+              <button class="sm mono" onclick="api('/api/focus',{dir:'fast_out'}).then(()=>setTimeout(loadStats,550))">− Coarse</button>
+              <button class="sm mono" onclick="api('/api/focus',{dir:'out'}).then(()=>setTimeout(loadStats,250))">− Fine</button>
+              <button class="sm mono" onclick="api('/api/focus',{dir:'in'}).then(()=>setTimeout(loadStats,250))">+ Fine</button>
+              <button class="sm mono" onclick="api('/api/focus',{dir:'fast_in'}).then(()=>setTimeout(loadStats,550))">+ Coarse</button>
             </div>
             <div class="row" style="margin-bottom:8px">
-              <button class="sm primary" onclick="launchApp('focus_pattern')">Patrón de nitidez 1080p</button>
+              <button class="sm primary" onclick="launchApp('focus_pattern')">1080p Focus Test Pattern</button>
             </div>
             <div class="row" style="margin-bottom:14px">
-              <button class="sm" onclick="launchApp('proj_brightness')">Panel nativo</button>
-              <button class="sm" onclick="launchApp('proj_zoom')">Escala / Zoom</button>
+              <button class="sm" onclick="launchApp('proj_brightness')">Native Panel</button>
+              <button class="sm" onclick="launchApp('proj_zoom')">Optical Scale</button>
             </div>
 
             <div class="divider"></div>
             <div class="card-head" style="margin-bottom:10px">
-              <h2 class="card-title">Cuadrar 4 esquinas</h2>
-              <span class="card-meta">EN VIVO</span>
+              <h2 class="card-title">4-corner keystone</h2>
+              <span class="card-meta">LIVE HWC</span>
             </div>
             <div class="row" style="margin-bottom:8px">
-              <button id="c-0" class="sm mono active-opt" onclick="selCorner(0)">Sup-Izq</button>
-              <button id="c-1" class="sm mono" onclick="selCorner(1)">Sup-Der</button>
-              <button id="c-3" class="sm mono" onclick="selCorner(3)">Inf-Izq</button>
-              <button id="c-2" class="sm mono" onclick="selCorner(2)">Inf-Der</button>
+              <button id="c-0" class="sm mono active-opt" onclick="selCorner(0)">Top-L</button>
+              <button id="c-1" class="sm mono" onclick="selCorner(1)">Top-R</button>
+              <button id="c-3" class="sm mono" onclick="selCorner(3)">Bot-L</button>
+              <button id="c-2" class="sm mono" onclick="selCorner(2)">Bot-R</button>
             </div>
             <div class="row" style="margin-bottom:10px">
-              <button class="sm mono" onclick="nudgeCorner(-12,0)">Izq</button>
-              <button class="sm mono" onclick="nudgeCorner(0,-12)">Arr</button>
-              <button class="sm mono" onclick="nudgeCorner(0,12)">Aba</button>
-              <button class="sm mono" onclick="nudgeCorner(12,0)">Der</button>
+              <button class="sm mono" onclick="nudgeCorner(-12,0)">Left</button>
+              <button class="sm mono" onclick="nudgeCorner(0,-12)">Up</button>
+              <button class="sm mono" onclick="nudgeCorner(0,12)">Down</button>
+              <button class="sm mono" onclick="nudgeCorner(12,0)">Right</button>
             </div>
             <div class="row">
-              <button id="ks-saved" class="sm active-opt" onclick="setKeystone('saved')">Guardado</button>
-              <button id="ks-zero" class="sm" onclick="setKeystone('zero')">Recto 0</button>
-              <button class="sm" onclick="launchApp('proj_keystone')">Proyección</button>
+              <button id="ks-saved" class="sm active-opt" onclick="setKeystone('saved')">Saved</button>
+              <button id="ks-zero" class="sm" onclick="setKeystone('zero')">Zero (Flat)</button>
+              <button class="sm" onclick="launchApp('proj_keystone')">Projection</button>
             </div>
           </div></div>
 
           <div class="shell"><div class="core">
             <div class="card-head">
-              <h2 class="card-title">Lámpara y temporizador</h2>
-              <span class="card-meta">ENERGÍA</span>
+              <h2 class="card-title">Lamp & sleep timer</h2>
+              <span class="card-meta">POWER</span>
             </div>
             <div class="row" style="margin-bottom:10px">
-              <button id="lamp-standard" class="sm active-opt" onclick="setLamp('on')">Lámpara activa</button>
-              <button id="lamp-off" class="sm" onclick="setLamp('off')">Solo audio (Off)</button>
+              <button id="lamp-standard" class="sm active-opt" onclick="setLamp('on')">Lamp Active</button>
+              <button id="lamp-off" class="sm" onclick="setLamp('off')">Audio Only (Off)</button>
             </div>
             <div class="row">
-              <button class="sm mono" onclick="setSleepTimer(15)">15 min</button>
-              <button class="sm mono" onclick="setSleepTimer(30)">30 min</button>
-              <button class="sm mono" onclick="setSleepTimer(60)">60 min</button>
-              <button class="sm mono" onclick="setSleepTimer(0)">Cancelar</button>
+              <button class="sm mono" onclick="setSleepTimer(15)">15m</button>
+              <button class="sm mono" onclick="setSleepTimer(30)">30m</button>
+              <button class="sm mono" onclick="setSleepTimer(60)">60m</button>
+              <button class="sm mono" onclick="setSleepTimer(0)">Cancel</button>
             </div>
             <div id="sleepStatus" style="font-family:'Geist Mono',monospace;font-size:0.7rem;color:var(--ink-dim);margin-top:8px"></div>
           </div></div>
@@ -691,45 +648,63 @@
       </div>
     </section>
 
-    <!-- TAB 4: SISTEMA & ARCHIVOS -->
+    <!-- TAB 4: SYSTEM & IDENTITY -->
     <section id="tab-system" class="tab-panel">
       <div class="grid-2">
         <div class="shell"><div class="core">
           <div class="card-head">
-            <h2 class="card-title">Telemetría del sistema</h2>
-            <button class="sm mono" onclick="loadStats()">Actualizar</button>
+            <h2 class="card-title">System telemetry</h2>
+            <button class="sm mono" onclick="loadStats()">Refresh</button>
           </div>
           <div class="stat-grid">
-            <div class="stat-box"><div class="lbl">Memoria libre</div><div id="stRam" class="val">-- MB</div><div id="stZram" class="sub">ZRAM --</div></div>
-            <div class="stat-box"><div class="lbl">Térmica CPU</div><div id="stTemp" class="val">-- °C</div><div id="stGov" class="sub">--</div></div>
-            <div class="stat-box"><div class="lbl">Resolución</div><div id="stDisp" class="val">--</div><div id="stDpi" class="sub">-- dpi</div></div>
-            <div class="stat-box"><div class="lbl">Almacenamiento</div><div id="stDisk" class="val">-- GB</div><div id="stUsb" class="sub">Sin USB</div></div>
+            <div class="stat-box"><div class="lbl">Free memory</div><div id="stRam" class="val">-- MB</div><div id="stZram" class="sub">ZRAM --</div></div>
+            <div class="stat-box"><div class="lbl">SoC thermal</div><div id="stTemp" class="val">-- °C</div><div id="stGov" class="sub">--</div></div>
+            <div class="stat-box"><div class="lbl">Native panel</div><div id="stDisp" class="val">--</div><div id="stDpi" class="sub">-- dpi</div></div>
+            <div class="stat-box"><div class="lbl">Storage</div><div id="stDisk" class="val">-- GB</div><div id="stUsb" class="sub">NO USB</div></div>
           </div>
           <div class="row">
-            <button class="sm primary" onclick="freeRam()">Liberar RAM</button>
-            <button class="sm" onclick="launchApp('com.android.tv.settings')">Ajustes TV</button>
-            <button class="sm danger" onclick="confirmReboot()">Reiniciar</button>
+            <button class="sm primary" onclick="freeRam()">Reclaim RAM</button>
+            <button class="sm" onclick="launchApp('com.android.tv.settings')">TV Settings</button>
+            <button class="sm danger" onclick="confirmReboot()">Reboot</button>
           </div>
         </div></div>
 
-        <div class="shell"><div class="core">
-          <div class="card-head">
-            <h2 class="card-title">Transferencia local</h2>
-            <span class="card-meta">APK / VÍDEO</span>
-          </div>
-          <label class="field-lbl" for="filePick">Seleccionar archivo desde móvil o PC</label>
-          <input id="filePick" type="file" style="margin-bottom:10px" />
-          <button class="primary" style="width:100%" onclick="uploadFile()">Subir al proyector</button>
-          <div id="upProg" class="progress-bar"><div id="upFill"></div></div>
-        </div></div>
+        <div>
+          <div class="shell"><div class="core">
+            <div class="card-head">
+              <h2 class="card-title">Identity & language</h2>
+              <span class="card-meta">LIVE SYNC</span>
+            </div>
+            <label class="field-lbl" for="brandInput">Cinema title</label>
+            <input id="brandInput" type="text" placeholder="MONOLITH CINEMA" style="margin-bottom:10px" />
+            <label class="field-lbl" for="ownerInput">Greeting name (optional)</label>
+            <input id="ownerInput" type="text" placeholder="Leave blank for neutral greeting" style="margin-bottom:10px" />
+            <div class="row" style="margin-bottom:10px">
+              <button id="lang-en" class="sm mono" onclick="saveIdentity('en')">English</button>
+              <button id="lang-es" class="sm mono" onclick="saveIdentity('es')">Español</button>
+            </div>
+            <button class="sm primary" style="width:100%" onclick="saveIdentity()">Save identity</button>
+          </div></div>
+
+          <div class="shell"><div class="core">
+            <div class="card-head">
+              <h2 class="card-title">Local transfer</h2>
+              <span class="card-meta">APK / MEDIA</span>
+            </div>
+            <label class="field-lbl" for="filePick">Upload file from phone or laptop</label>
+            <input id="filePick" type="file" style="margin-bottom:10px" />
+            <button class="primary" style="width:100%" onclick="uploadFile()">Upload to projector</button>
+            <div id="upProg" class="progress-bar"><div id="upFill"></div></div>
+          </div></div>
+        </div>
       </div>
 
       <div class="shell"><div class="core">
         <div class="card-head">
-          <h2 class="card-title">Descargas y USB</h2>
-          <button class="sm mono" onclick="loadFiles()">Actualizar</button>
+          <h2 class="card-title">Downloads & USB storage</h2>
+          <button class="sm mono" onclick="loadFiles()">Refresh</button>
         </div>
-        <div id="filesList"><div style="font-family:'Geist Mono',monospace;font-size:0.74rem;color:var(--ink-dim)">Cargando archivos</div></div>
+        <div id="filesList"><div style="font-family:'Geist Mono',monospace;font-size:0.74rem;color:var(--ink-dim)">Loading files</div></div>
       </div></div>
     </section>
   </div>
@@ -739,6 +714,7 @@
     const pqState = { lc: true, blk: true, aisr: true };
     let pqDebounce = null;
     let sleepHandle = null;
+    let currentLang = 'en';
 
     function toast(msg) {
       const t = $('toast');
@@ -756,16 +732,20 @@
       return r.json();
     }
 
+    function openTab(tabName) {
+      document.querySelectorAll('.island-nav button').forEach(b => b.classList.toggle('active', b.dataset.tab === tabName));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + tabName));
+      if (tabName === 'apps') loadApps();
+      if (tabName === 'system') { loadStats(); loadFiles(); }
+    }
+
     document.querySelectorAll('.island-nav button').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.island-nav button').forEach(b => b.classList.remove('active'));
-        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
-        btn.classList.add('active');
-        $('tab-' + btn.dataset.tab).classList.add('active');
-        if (btn.dataset.tab === 'apps') loadApps();
-        if (btn.dataset.tab === 'system') { loadStats(); loadFiles(); }
-      });
+      btn.addEventListener('click', () => openTab(btn.dataset.tab));
     });
+
+    // Support direct ?tab=image deep link (handy for bookmarks & documentation)
+    const initTab = new URLSearchParams(location.search).get('tab');
+    if (initTab && $('tab-' + initTab)) openTab(initTab);
 
     function sendKey(code) { api('/api/key', { code }); }
 
@@ -774,7 +754,7 @@
       if (!v) return;
       api('/api/text', { text: v, submit }).then(() => {
         $('txtInput').value = '';
-        toast(submit ? 'Enviado y buscado' : 'Texto enviado');
+        toast(submit ? 'Sent & searched' : 'Text sent');
       });
     }
     $('txtInput').addEventListener('keydown', e => { if (e.key === 'Enter') sendTyped(true); });
@@ -804,55 +784,65 @@
         $('tpCoord').textContent = `TAP ${x1}, ${y1}`;
       } else {
         api('/api/touch', { action: 'swipe', x1, y1, x2, y2, ms: Math.min(350, Date.now() - tpStart.t) });
-        $('tpCoord').textContent = 'DESLIZAMIENTO';
+        $('tpCoord').textContent = 'SWIPE';
       }
       tpStart = null;
     });
 
     function launchApp(pkg) {
-      api('/api/launch', { pkg }).then(r => toast(r.ok ? 'Abriendo destino' : 'Aplicación no disponible'));
+      api('/api/launch', { pkg }).then(r => toast(r.ok ? 'Launching' : 'App unavailable'));
     }
 
     function sendUrl() {
       const url = $('urlInput').value.trim();
       if (!url) return;
       api('/api/open-url', { url }).then(r => {
-        toast(r.ok ? 'Enlace abierto en pantalla' : 'No se pudo abrir el enlace');
+        toast(r.ok ? 'Opened on projector' : 'Could not open URL');
         if (r.ok) $('urlInput').value = '';
       });
     }
 
     function toggleAirplay(enable) {
       api('/api/airplay', { enable }).then(() => {
-        toast(enable ? 'AirPlay 2 activo' : 'AirPlay 2 detenido');
+        toast(enable ? 'AirPlay 2 active' : 'AirPlay 2 stopped');
         setTimeout(loadStats, 800);
       });
     }
 
     function setStudioTheme(theme) {
       api('/api/theme', { theme }).then(() => {
-        toast('Estética actualizada');
+        toast('Palette updated');
+        setTimeout(loadStats, 250);
+      });
+    }
+
+    function saveIdentity(langOverride) {
+      const lang = langOverride || currentLang;
+      const brand = ($('brandInput').value || '').trim();
+      const owner = ($('ownerInput').value || '').trim();
+      api('/api/identity', { brand, owner, lang }).then(() => {
+        toast('Identity updated');
         setTimeout(loadStats, 250);
       });
     }
 
     function uploadWallpaper() {
       const f = $('wpPick').files[0];
-      if (!f) { toast('Selecciona una fotografía'); return; }
-      toast('Optimizando imagen');
+      if (!f) { toast('Choose an image first'); return; }
+      toast('Optimizing backdrop');
       fetch('/api/wallpaper', { method: 'POST', body: f })
         .then(r => r.json())
         .then(d => {
           $('wpPick').value = '';
-          toast(d.ok ? 'Fondo aplicado' : 'Formato no compatible');
+          toast(d.ok ? 'Backdrop applied' : 'Invalid image');
           loadStats();
         })
-        .catch(() => toast('Error al transferir imagen'));
+        .catch(() => toast('Upload failed'));
     }
 
     function clearWallpaper() {
       api('/api/theme', { clearWallpaper: true }).then(() => {
-        toast('Fondo de estudio restaurado');
+        toast('Studio backdrop restored');
         loadStats();
       });
     }
@@ -860,14 +850,14 @@
     function setStremioServer(mode) {
       const host = ($('pcHostInput').value || '').trim();
       api('/api/stremio-server', { mode, host }).then(d => {
-        toast(mode === 'pc' ? `Stremio PC · ${d.host}:11470` : 'Stremio en modo local');
+        toast(mode === 'pc' ? `PC Server · ${d.host}:11470` : 'Local Stremio mode');
         setTimeout(loadStats, 500);
       });
     }
 
     function setProfile(profile) {
       api('/api/pq', { profile }).then(() => {
-        toast('Perfil ' + profile);
+        toast('Profile ' + profile);
         setTimeout(loadStats, 350);
       });
     }
@@ -903,7 +893,7 @@
 
     function setLamp(mode) {
       api('/api/lamp', { mode }).then(() => {
-        toast(mode === 'off' ? 'Lámpara apagada' : 'Lámpara encendida');
+        toast(mode === 'off' ? 'Lamp off' : 'Lamp active');
         setTimeout(loadStats, 300);
       });
     }
@@ -925,31 +915,31 @@
 
     function setKeystone(mode) {
       api('/api/keystone', { mode }).then(() => {
-        toast(mode === 'zero' ? 'Geometría en cero' : 'Geometría guardada');
+        toast(mode === 'zero' ? 'Keystone reset' : 'Keystone restored');
         setTimeout(loadStats, 300);
       });
     }
 
     function setSleepTimer(mins) {
       clearTimeout(sleepHandle);
-      if (!mins) { $('sleepStatus').textContent = ''; toast('Temporizador cancelado'); return; }
+      if (!mins) { $('sleepStatus').textContent = ''; toast('Timer cancelled'); return; }
       const end = new Date(Date.now() + mins * 60000);
-      $('sleepStatus').textContent = `SUSPENSIÓN A LAS ${end.toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' })}`;
-      toast(`Suspensión en ${mins} min`);
+      $('sleepStatus').textContent = `SLEEP AT ${end.toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' })}`;
+      toast(`Sleep in ${mins} min`);
       sleepHandle = setTimeout(() => api('/api/sleep'), mins * 60000);
     }
 
     function freeRam() {
       api('/api/freeram', {}).then(() => {
-        toast('Memoria liberada');
+        toast('Memory reclaimed');
         setTimeout(loadStats, 700);
       });
     }
 
     function confirmReboot() {
-      if (confirm('¿Reiniciar Aleix Cinema?')) {
+      if (confirm('Reboot projector?')) {
         $('reconn').classList.add('show');
-        $('reconnSub').textContent = 'Reiniciando unidad · reconexión automática';
+        $('reconnSub').textContent = 'Rebooting unit · auto-reconnect active';
         api('/api/reboot', {}).catch(() => {});
         startAutoReconnect();
       }
@@ -959,13 +949,13 @@
       let tries = 0;
       const poll = setInterval(async () => {
         tries++;
-        $('reconnSub').textContent = `Esperando enlace · ${tries * 2} s`;
+        $('reconnSub').textContent = `Waiting for link · ${tries * 2} s`;
         try {
           const r = await fetch('/api/stats', { cache: 'no-store' });
           if (r.ok) {
             clearInterval(poll);
             $('reconn').classList.remove('show');
-            toast('Enlace restablecido');
+            toast('Link restored');
             loadStats(); loadApps();
             return;
           }
@@ -973,10 +963,7 @@
         if (location.hostname !== 'Android-2.local' && tries > 12) {
           try {
             const r2 = await fetch('http://Android-2.local:8080/api/stats', { cache: 'no-store' });
-            if (r2.ok) {
-              clearInterval(poll);
-              location.href = 'http://Android-2.local:8080/';
-            }
+            if (r2.ok) { clearInterval(poll); location.href = 'http://Android-2.local:8080/'; }
           } catch (e) {}
         }
       }, 2000);
@@ -1004,7 +991,7 @@
         const box = $('filesList');
         const files = d.files || [];
         if (!files.length) {
-          box.innerHTML = '<div style="font-family:\'Geist Mono\',monospace;font-size:0.74rem;color:var(--ink-dim)">Sin archivos en almacenamiento local ni USB</div>';
+          box.innerHTML = '<div style="font-family:\'Geist Mono\',monospace;font-size:0.74rem;color:var(--ink-dim)">No files in internal storage or USB</div>';
           return;
         }
         box.innerHTML = '';
@@ -1015,18 +1002,18 @@
           row.innerHTML = `<div class="file-meta"><div class="fn">${esc(f.name)}</div><div class="fs">${esc(f.location)} · ${sz}</div></div><div class="file-acts"></div>`;
           const acts = row.querySelector('.file-acts');
           if (f.isApk) {
-            const b = document.createElement('button'); b.className = 'sm primary'; b.textContent = 'Instalar';
-            b.onclick = () => api('/api/file-action', { action: 'install', path: f.path }).then(() => toast('Instalando paquete'));
+            const b = document.createElement('button'); b.className = 'sm primary'; b.textContent = 'Install';
+            b.onclick = () => api('/api/file-action', { action: 'install', path: f.path }).then(() => toast('Installing APK'));
             acts.appendChild(b);
           } else if (f.isMedia) {
-            const b = document.createElement('button'); b.className = 'sm primary'; b.textContent = 'Reproducir';
-            b.onclick = () => api('/api/file-action', { action: 'play', path: f.path }).then(() => toast('Reproduciendo archivo'));
+            const b = document.createElement('button'); b.className = 'sm primary'; b.textContent = 'Play';
+            b.onclick = () => api('/api/file-action', { action: 'play', path: f.path }).then(() => toast('Playing file'));
             acts.appendChild(b);
           }
-          const del = document.createElement('button'); del.className = 'sm danger'; del.textContent = 'Eliminar';
+          const del = document.createElement('button'); del.className = 'sm danger'; del.textContent = 'Delete';
           del.onclick = () => {
-            if (!confirm('¿Eliminar ' + f.name + '?')) return;
-            api('/api/file-action', { action: 'delete', path: f.path }).then(() => { toast('Archivo eliminado'); loadFiles(); loadStats(); });
+            if (!confirm('Delete ' + f.name + '?')) return;
+            api('/api/file-action', { action: 'delete', path: f.path }).then(() => { toast('Deleted'); loadFiles(); loadStats(); });
           };
           acts.appendChild(del);
           box.appendChild(row);
@@ -1036,7 +1023,7 @@
 
     function uploadFile() {
       const f = $('filePick').files[0];
-      if (!f) { toast('Selecciona un archivo'); return; }
+      if (!f) { toast('Select a file first'); return; }
       const xhr = new XMLHttpRequest();
       $('upProg').style.display = 'block';
       $('upFill').style.width = '0%';
@@ -1047,11 +1034,11 @@
       xhr.onload = () => {
         $('upProg').style.display = 'none';
         $('filePick').value = '';
-        toast('Transferencia completada');
+        toast('Transfer complete');
         loadFiles();
         loadStats();
       };
-      xhr.onerror = () => { $('upProg').style.display = 'none'; toast('Error en transferencia'); };
+      xhr.onerror = () => { $('upProg').style.display = 'none'; toast('Transfer error'); };
       xhr.send(f);
     }
 
@@ -1059,6 +1046,7 @@
       try {
         const s = await api('/api/stats');
         $('connDot').classList.remove('offline');
+        if (s.brand && $('hdrBrand')) $('hdrBrand').textContent = s.brand.toUpperCase();
         $('hdrSub').textContent = `NK-TV350009 · ${s.width}×${s.height} · ${s.ip}`;
         $('hdrPill').textContent = `${s.cpuTempC}°C · ${s.ramFreeMb} MB`;
         $('stRam').textContent = `${s.ramFreeMb} / ${s.ramTotalMb} MB`;
@@ -1068,7 +1056,7 @@
         $('stDisp').textContent = `${s.width} × ${s.height}`;
         $('stDpi').textContent = `${s.dpi} DPI`;
         $('stDisk').textContent = `${(s.storageFreeMb / 1024).toFixed(2)} GB`;
-        $('stUsb').textContent = (s.usb && s.usb.length) ? s.usb.map(u => `USB ${(u.freeMb/1024).toFixed(1)} GB`).join(' · ') : 'SIN USB';
+        $('stUsb').textContent = (s.usb && s.usb.length) ? s.usb.map(u => `USB ${(u.freeMb/1024).toFixed(1)} GB`).join(' · ') : 'NO USB';
         const fp = $('focusPos'); if (fp) fp.textContent = `MOTOR ${s.focusPos}`;
 
         if (s.pq) {
@@ -1099,19 +1087,30 @@
         if ($('pcHostInput') && document.activeElement !== $('pcHostInput') && s.pcHost) {
           $('pcHostInput').value = s.pcHost;
         }
+        if ($('brandInput') && document.activeElement !== $('brandInput') && s.brand !== undefined) {
+          $('brandInput').value = s.brand;
+        }
+        if ($('ownerInput') && document.activeElement !== $('ownerInput') && s.owner !== undefined) {
+          $('ownerInput').value = s.owner;
+        }
+        if (s.lang) {
+          currentLang = s.lang;
+          if ($('lang-en')) $('lang-en').classList.toggle('active-opt', s.lang !== 'es');
+          if ($('lang-es')) $('lang-es').classList.toggle('active-opt', s.lang === 'es');
+        }
         if ($('pcBadge')) {
           $('pcBadge').className = 'live-pill' + (s.pcOnline ? ' on' : '');
-          $('pcBadge').innerHTML = `<i></i>${s.pcOnline ? 'PC EN LÍNEA' : 'PC INACTIVO'}`;
+          $('pcBadge').innerHTML = `<i></i>${s.pcOnline ? 'WORKSTATION ONLINE' : 'WORKSTATION IDLE'}`;
         }
         if ($('stremioSrvState')) {
-          $('stremioSrvState').textContent = s.stremioServerOnline ? 'PC :11470 ACTIVO' : 'PC :11470 OFF';
+          $('stremioSrvState').textContent = s.stremioServerOnline ? 'PC :11470 READY' : 'PC :11470 OFFLINE';
           $('stremioSrvState').style.color = s.stremioServerOnline ? '#F4F4F5' : 'var(--ink-dim)';
         }
         if ($('btnStremioPc')) $('btnStremioPc').classList.toggle('active-opt', s.stremioMode === 'pc');
         if ($('btnStremioLocal')) $('btnStremioLocal').classList.toggle('active-opt', s.stremioMode !== 'pc');
       } catch (e) {
         $('connDot').classList.add('offline');
-        $('hdrPill').textContent = 'DESCONECTADO';
+        $('hdrPill').textContent = 'OFFLINE';
       }
     }
 
