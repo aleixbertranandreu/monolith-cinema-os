@@ -24,8 +24,8 @@ import java.util.Iterator;
 import java.util.List;
 
 /**
- * Zero-overhead visual studio themes, RGB_565 custom wallpaper (<=1 MB RAM),
- * and PC/Stremio-Server state for Aleix Cinema OS v8.
+ * Cold Luxury / Machined Architectural palettes, RGB_565 custom wallpaper (<=1 MB RAM),
+ * and PC/Stremio-Server state for Aleix Cinema OS v9.
  */
 public final class AleixStudioTheme {
     private static final String PREFS = "aleix_cinema_ui";
@@ -34,7 +34,7 @@ public final class AleixStudioTheme {
     private static final String KEY_STREMIO_MODE = "stremio_mode";
     private static final String WALLPAPER_NAME = "aleix_wallpaper.jpg";
 
-    public static final String DEFAULT_THEME = "sapphire";
+    public static final String DEFAULT_THEME = "leica";
     public static final String DEFAULT_PC_HOST = "192.168.1.137";
 
     private static final List<WeakReference<Runnable>> LISTENERS = new ArrayList<>();
@@ -45,53 +45,47 @@ public final class AleixStudioTheme {
         public final String label;
         public final int bgTop;
         public final int bgBottom;
-        public final int glowPrimary;
-        public final int glowSecondary;
+        public final int studioSpot;
         public final int accent;
-        public final int accentText;
-        public final int badgeBg;
-        public final int badgeStroke;
+        public final int accentSoft;
 
-        Palette(String id, String label, int bgTop, int bgBottom, int glowPrimary,
-                int glowSecondary, int accent, int accentText, int badgeBg, int badgeStroke) {
+        Palette(String id, String label, int bgTop, int bgBottom, int studioSpot,
+                int accent, int accentSoft) {
             this.id = id;
             this.label = label;
             this.bgTop = bgTop;
             this.bgBottom = bgBottom;
-            this.glowPrimary = glowPrimary;
-            this.glowSecondary = glowSecondary;
+            this.studioSpot = studioSpot;
             this.accent = accent;
-            this.accentText = accentText;
-            this.badgeBg = badgeBg;
-            this.badgeStroke = badgeStroke;
+            this.accentSoft = accentSoft;
         }
     }
 
     public static Palette paletteFor(String id) {
-        if ("amber".equals(id)) {
-            return new Palette("amber", "Sala IMAX Ámbar",
-                    0xFF0B0805, 0xFF040302, 0x4A92400E, 0x24D97706,
-                    0xFFF59E0B, 0xFFFCD34D, 0x2DF59E0B, 0x77F59E0B);
+        if ("platinum".equals(id)) {
+            return new Palette("platinum", "Aluminio Frío",
+                    0xFF0C0E12, 0xFF08090C, 0x2494A3B8,
+                    0xFF94A3B8, 0xFFCBD5E1);
         }
-        if ("crimson".equals(id)) {
-            return new Palette("crimson", "Noir Carmesí",
-                    0xFF0D0507, 0xFF040203, 0x48991B1B, 0x22E11D48,
-                    0xFFEF4444, 0xFFFCA5A5, 0x2DEF4444, 0x77EF4444);
+        if ("sage".equals(id)) {
+            return new Palette("sage", "Estudio Salvia",
+                    0xFF090C0B, 0xFF060807, 0x204D7C68,
+                    0xFF5FA387, 0xFFA7D7C2);
         }
-        if ("emerald".equals(id)) {
-            return new Palette("emerald", "Bosque Nocturno",
-                    0xFF040C0A, 0xFF020605, 0x45065F46, 0x2414B8A6,
-                    0xFF10B981, 0xFF6EE7B7, 0x2D10B981, 0x7710B981);
+        if ("sand".equals(id)) {
+            return new Palette("sand", "Carbono y Arena",
+                    0xFF0D0C0B, 0xFF080706, 0x229A8363,
+                    0xFFC8A87A, 0xFFE5D2B5);
         }
-        if ("oled".equals(id)) {
-            return new Palette("oled", "Negro Puro",
-                    0xFF030406, 0xFF000000, 0x1A1E293B, 0x00000000,
-                    0xFF38BDF8, 0xFFBAE6FD, 0x2838BDF8, 0x6638BDF8);
+        if ("monochrome".equals(id)) {
+            return new Palette("monochrome", "Monocromo Suizo",
+                    0xFF090909, 0xFF060606, 0x14FFFFFF,
+                    0xFFF4F4F5, 0xFFD4D4D8);
         }
-        // Default: sapphire — Signature Aleix Cinema Midnight Studio
-        return new Palette("sapphire", "Zafiro Cinema",
-                0xFF060B16, 0xFF020409, 0x4A1D4ED8, 0x260EA5E9,
-                0xFF3B82F6, 0xFF93C5FD, 0x2E3B82F6, 0x773B82F6);
+        // Default: leica — Matte Obsidian + Architectural Studio Light + Leica Signal Vermilion
+        return new Palette("leica", "Leica Noir",
+                0xFF0B0B0D, 0xFF070709, 0x1DFFFFFF,
+                0xFFE5484D, 0xFFF4F4F5);
     }
 
     private static SharedPreferences prefs(Context ctx) {
@@ -99,7 +93,13 @@ public final class AleixStudioTheme {
     }
 
     public static String getThemeId(Context ctx) {
-        return prefs(ctx).getString(KEY_THEME, DEFAULT_THEME);
+        String saved = prefs(ctx).getString(KEY_THEME, DEFAULT_THEME);
+        // Migrate legacy v8 AI themes cleanly to Leica Noir
+        if ("sapphire".equals(saved) || "amber".equals(saved) || "crimson".equals(saved)
+                || "emerald".equals(saved) || "oled".equals(saved)) {
+            return DEFAULT_THEME;
+        }
+        return saved;
     }
 
     public static Palette getPalette(Context ctx) {
@@ -144,10 +144,6 @@ public final class AleixStudioTheme {
         return f.exists() && f.length() > 100;
     }
 
-    /**
-     * Streams an uploaded image to temp file, downscales to <=960x540 RGB_565 (~1 MB RAM max),
-     * center-crops to 16:9 and persists as compact JPEG.
-     */
     public static boolean saveCustomWallpaper(Context ctx, InputStream in, long contentLength) {
         File tmp = new File(ctx.getApplicationContext().getCacheDir(), "wp_upload.tmp");
         try {
@@ -185,13 +181,6 @@ public final class AleixStudioTheme {
             tmp.delete();
             if (raw == null) return false;
 
-            // Center-crop to 16:9 at max 960x540 in RGB_565 (1.03 MB RAM total!)
-            int outW = Math.min(targetW, raw.getWidth());
-            int outH = Math.round(outW * 9f / 16f);
-            if (outH > raw.getHeight()) {
-                outH = raw.getHeight();
-                outW = Math.round(outH * 16f / 9f);
-            }
             Bitmap out = Bitmap.createBitmap(targetW, targetH, Bitmap.Config.RGB_565);
             Canvas canvas = new Canvas(out);
             float scale = Math.max((float) targetW / raw.getWidth(), (float) targetH / raw.getHeight());
@@ -224,9 +213,9 @@ public final class AleixStudioTheme {
     }
 
     /**
-     * Builds the launcher's backdrop:
-     * - If user uploaded a custom wallpaper: 960x540 RGB_565 (~1 MB RAM) + dark cinema legibility scrim.
-     * - Otherwise: pure GPU LayerDrawable with radial studio lighting (0 MB bitmap RAM, 0% CPU!).
+     * Builds the architectural studio backdrop:
+     * - Custom wallpaper: 960x540 RGB_565 (~1 MB RAM) + deep architectural matte scrim.
+     * - Studio default: pure GPU matte obsidian + subtle overhead architectural diffuser (0 MB RAM).
      */
     public static Drawable buildBackdropDrawable(Context ctx) {
         Palette pal = getPalette(ctx);
@@ -240,7 +229,7 @@ public final class AleixStudioTheme {
                     BitmapDrawable bd = new BitmapDrawable(ctx.getResources(), bmp);
                     GradientDrawable scrim = new GradientDrawable(
                             GradientDrawable.Orientation.TOP_BOTTOM,
-                            new int[]{0x8A03060D, 0x4C040710, 0xCC03050A});
+                            new int[]{0x9909090B, 0x5909090B, 0xD909090B});
                     return new LayerDrawable(new Drawable[]{bd, scrim});
                 }
             } catch (Exception ignored) {}
@@ -250,31 +239,22 @@ public final class AleixStudioTheme {
                 GradientDrawable.Orientation.TOP_BOTTOM,
                 new int[]{pal.bgTop, pal.bgBottom});
 
-        GradientDrawable topGlow = new GradientDrawable();
-        topGlow.setGradientType(GradientDrawable.RADIAL_GRADIENT);
-        topGlow.setGradientCenter(0.18f, 0.06f);
-        topGlow.setGradientRadius(980f);
-        topGlow.setColors(new int[]{pal.glowPrimary, Color.TRANSPARENT});
+        GradientDrawable overhead = new GradientDrawable();
+        overhead.setGradientType(GradientDrawable.RADIAL_GRADIENT);
+        overhead.setGradientCenter(0.22f, 0.0f);
+        overhead.setGradientRadius(1050f);
+        overhead.setColors(new int[]{pal.studioSpot, Color.TRANSPARENT});
 
-        GradientDrawable bottomGlow = new GradientDrawable();
-        bottomGlow.setGradientType(GradientDrawable.RADIAL_GRADIENT);
-        bottomGlow.setGradientCenter(0.86f, 0.94f);
-        bottomGlow.setGradientRadius(760f);
-        bottomGlow.setColors(new int[]{pal.glowSecondary, Color.TRANSPARENT});
-
-        return new LayerDrawable(new Drawable[]{base, topGlow, bottomGlow});
+        return new LayerDrawable(new Drawable[]{base, overhead});
     }
 
-    public static GradientDrawable buildBadgeDrawable(Palette pal, float density) {
+    public static GradientDrawable buildSignalDot(int color) {
         GradientDrawable d = new GradientDrawable();
-        d.setShape(GradientDrawable.RECTANGLE);
-        d.setCornerRadius(999f);
-        d.setColor(pal.badgeBg);
-        d.setStroke(Math.max(1, Math.round(1.2f * density)), pal.badgeStroke);
+        d.setShape(GradientDrawable.OVAL);
+        d.setColor(color);
         return d;
     }
 
-    /** Fast non-blocking LAN probe (<=250 ms) to detect if Aleix's PC is awake (Sunshine or Stremio Server). */
     public static boolean probePort(String host, int port, int timeoutMs) {
         if (host == null || host.isEmpty()) return false;
         try (Socket s = new Socket()) {

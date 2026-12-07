@@ -483,37 +483,22 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         // The dock has no labels, unless always_show_names asks for them (DockDecoration then makes room in the band).
         // In a single row every tile is the dock's kind: the big title above names it.
         boolean dockKind = DockSlots.inDockRow(dockRow, singleRow, position, dockSize);
-        h.name.setVisibility(dockKind && restNameAlpha == 0f ? View.INVISIBLE : View.VISIBLE);
+        h.name.setVisibility(View.GONE);
         h.inDock = dockKind;
-        boolean focused = h.card.isFocused();   // a rebind after reload() can hit the focused tile
-        h.name.setAlpha(focused ? 1f : restNameAlpha);
-        h.card.setScaleX(focused && animations ? focusScale() : 1f);
-        h.card.setScaleY(focused && animations ? focusScale() : 1f);
-        h.card.setTranslationY(focused && advancedEffects && !dockKind ? -4f * ctx.getResources().getDisplayMetrics().density : 0f);
-        h.card.setTranslationZ(focused && advancedEffects ? 8f * ctx.getResources().getDisplayMetrics().density : 0f);
-        h.banner.setScaleX(focused && advancedEffects ? 1.035f : 1f);
-        h.banner.setScaleY(focused && advancedEffects ? 1.035f : 1f);
-        // A fully opaque banner covers the whole card (centerCrop), so the card's own fill under it is drawn for
-        // nothing on every frame; keep it under banners with transparent parts and under icon tiles.
-        h.card.setBackground(e.banner != null && e.banner.getOpacity() == PixelFormat.OPAQUE ? null : h.cardBackground);
-        if (uniformTiles && e.banner == null) {
-            if (e.backdrop == null) e.backdrop = backdrop(e.icon, ambientColorAt(position));
-            h.card.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, e.backdrop));
-        }
-        if (e.banner != null) {
-            h.icon.setImageDrawable(null);
-            h.banner.setImageDrawable(e.banner);
-            h.banner.setVisibility(View.VISIBLE);
-            h.icon.setVisibility(View.GONE);
-            h.label.setVisibility(View.GONE);
-        } else {
-            h.banner.setImageDrawable(null);
-            h.banner.setVisibility(View.GONE);
-            h.icon.setImageDrawable(e.icon);
-            h.icon.setVisibility(View.VISIBLE);
-            h.label.setText(e.label);
-            h.label.setVisibility(uniformTiles ? View.GONE : View.VISIBLE);
-        }
+        boolean focused = h.card.isFocused();
+        h.card.setScaleX(focused && animations ? 1.04f : 1f);
+        h.card.setScaleY(focused && animations ? 1.04f : 1f);
+        h.card.setTranslationY(0f);
+        h.card.setTranslationZ(focused ? 6f * ctx.getResources().getDisplayMetrics().density : 0f);
+        h.banner.setImageDrawable(null);
+        h.banner.setVisibility(View.GONE);
+        h.icon.setImageDrawable(null);
+        h.icon.setVisibility(View.GONE);
+        h.label.setVisibility(View.GONE);
+        h.tileIndex.setText(String.format(java.util.Locale.US, "%02d", position + 1));
+        h.tileTitle.setText(e.name);
+        h.tileTag.setText(monolithTagFor(e.pkg));
+        h.applyMonolithStyle(focused, com.gathin.tvhome.remote.AleixStudioTheme.getPalette(ctx).accent);
         h.card.setOnClickListener(v -> launch(e));
         h.card.setOnLongClickListener(v -> {
             if (tileMenu) {
@@ -919,6 +904,24 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         return 16f * density * Math.min(1f, tileWidthPx / (DESIGN_W_DP * density));
     }
 
+    /** Editorial category micro-tag for each curated cinema destination (zero icons, zero emojis). */
+    private static String monolithTagFor(String pkg) {
+        if (pkg == null) return "APLICACIÓN";
+        switch (pkg) {
+            case "com.stremio.one": return "CINE · 21GB+";
+            case "org.smarttube.stable": return "VÍDEO · 4K";
+            case "com.limelight": return "PC · 60 FPS";
+            case "com.maxrave.simpmusic": return "AUDIO HI-FI";
+            case "com.netflix.mediaclient": return "SERIES";
+            case "io.github.jqssun.airplay": return "IOS CAST";
+            case "org.courville.nova": return "USB · RED";
+            case "org.jellyfin.androidtv": return "SERVIDOR";
+            case "com.phlox.tvwebbrowser": return "WEB";
+            case "com.swordfish.lemuroid": return "CONSOLAS";
+            default: return "SISTEMA";
+        }
+    }
+
     static final class Holder extends RecyclerView.ViewHolder {
         final View card;
         /** item_app.xml's tile_bg: the dark card behind an icon tile, or behind a banner that has transparent parts. */
@@ -927,6 +930,10 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         final ImageView icon;
         final TextView label;
         final TextView name;
+        final TextView tileIndex;
+        final TextView tileArrow;
+        final TextView tileTitle;
+        final TextView tileTag;
         final boolean animations;
         final boolean advancedEffects;
         final boolean reducedMotion;
@@ -935,6 +942,23 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         final boolean overshoot;
         /** A dock tile: it grows in place without advanced_effects' lift, which reads as off-centre in the band (#2135). */
         boolean inDock;
+
+        void applyMonolithStyle(boolean focused, int accentColor) {
+            card.setBackgroundResource(focused ? R.drawable.tile_monolith_focus : R.drawable.tile_monolith_rest);
+            if (tileIndex != null) {
+                tileIndex.setTextColor(focused ? accentColor : 0xFF686873);
+            }
+            if (tileArrow != null) {
+                tileArrow.setVisibility(focused ? View.VISIBLE : View.INVISIBLE);
+                tileArrow.setTextColor(0xFF52525B);
+            }
+            if (tileTitle != null) {
+                tileTitle.setTextColor(focused ? 0xFF09090B : 0xFFF4F4F5);
+            }
+            if (tileTag != null) {
+                tileTag.setTextColor(focused ? 0xFF52525B : 0xFF71717A);
+            }
+        }
 
         Holder(View v, TileListener listener, boolean animations, boolean advancedEffects,
                boolean reducedMotion, float restNameAlpha, boolean overshoot) {
@@ -945,6 +969,10 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
             icon = v.findViewById(R.id.icon);
             label = v.findViewById(R.id.label);
             name = v.findViewById(R.id.name);
+            tileIndex = v.findViewById(R.id.tileIndex);
+            tileArrow = v.findViewById(R.id.tileArrow);
+            tileTitle = v.findViewById(R.id.tileTitle);
+            tileTag = v.findViewById(R.id.tileTag);
             this.animations = animations;
             this.advancedEffects = advancedEffects;
             this.reducedMotion = reducedMotion;
@@ -955,8 +983,7 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
             card.setOutlineProvider(new ViewOutlineProvider() {
                 @Override
                 public void getOutline(View view, Outline outline) {
-                    // 16dp at the design width, scaled down with the tile so small tiles keep the same shape.
-                    outline.setRoundRect(0, 0, view.getWidth(), view.getHeight(), cornerRadius(view.getWidth(), density));
+                    outline.setRoundRect(0, 0, view.getWidth(), view.getHeight(), 14f * density);
                 }
             });
             card.setClipToOutline(true);
@@ -971,48 +998,19 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
 
             card.setOnFocusChangeListener((view, focused) -> {
                 view.animate().cancel();
-                banner.animate().cancel();
-                name.animate().cancel();
-                float scale = !animations ? 1f : advancedEffects ? 1.12f : 1.10f;
-                float s = focused ? scale : 1f;
+                int accent = com.gathin.tvhome.remote.AleixStudioTheme.getPalette(view.getContext()).accent;
+                applyMonolithStyle(focused, accent);
+                float s = focused && animations ? 1.04f : 1f;
                 if (!animations) {
                     view.setScaleX(1f);
                     view.setScaleY(1f);
-                    view.setTranslationY(0f);
                     view.setTranslationZ(0f);
-                    banner.setScaleX(1f);
-                    banner.setScaleY(1f);
-                    name.setAlpha(focused ? 1f : restNameAlpha);
-                    name.setTranslationY(0f);
-                } else if (reducedMotion) {
-                    // A short zoom with no hardware layer: building a layer for so short an animation costs more
-                    // frames than it saves. The name just appears instead of fading.
-                    view.animate().scaleX(s).scaleY(s)
-                            .translationY(focused && advancedEffects && !inDock ? -4f * density : 0f)
-                            .translationZ(focused && advancedEffects ? 8f * density : 0f)
-                            .setDuration(focused ? Motion.REDUCED_MS : 60)
-                            .setInterpolator(new DecelerateInterpolator())
-                            .start();
-                    name.setAlpha(focused ? 1f : restNameAlpha);
-                    // Same place as the full motion's slide ends: the layout's -6dp is only its starting point, and
-                    // left there the name overlaps the zoomed tile.
-                    // Only on focus: snapping it back to -6dp while it fades out would jump it up over the tile.
-                    if (focused) name.setTranslationY(density * 4f);
                 } else {
                     view.animate().scaleX(s).scaleY(s)
-                            .translationY(focused && advancedEffects && !inDock ? -4f * density : 0f)
-                            .translationZ(focused && advancedEffects ? 8f * density : 0f)
-                            .setDuration(advancedEffects ? (focused ? 220 : 170) : (focused ? 260 : 180))
-                            .setInterpolator(focused && !overshoot ? new DecelerateInterpolator(1.5f)
-                                    : new OvershootInterpolator(focused ? (advancedEffects ? 0.7f : 1.6f) : 0f))
-                            .withLayer().start();
-                    if (advancedEffects) {
-                        banner.animate().scaleX(focused ? 1.035f : 1f).scaleY(focused ? 1.035f : 1f)
-                                .setDuration(280).start();
-                    }
-                    name.animate().alpha(focused ? 1f : restNameAlpha)
-                            .translationY(focused ? density * 4f : -density * 6f)
-                            .setDuration(220).start();
+                            .translationZ(focused ? 6f * density : 0f)
+                            .setDuration(focused ? 90 : 70)
+                            .setInterpolator(new DecelerateInterpolator(1.6f))
+                            .start();
                 }
                 int pos = getBindingAdapterPosition();
                 if (focused && listener != null && pos != RecyclerView.NO_POSITION) {

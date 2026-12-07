@@ -95,14 +95,14 @@
     <!-- A tile's name instead of the app's own: "package=Name". It also shows above the dock. -->
     <string-array name="app_labels">
         <item>com.stremio.one=Stremio</item>
-        <item>org.smarttube.stable=YouTube Cinema</item>
-        <item>com.limelight=Portátil Gaming</item>
+        <item>org.smarttube.stable=YouTube</item>
+        <item>com.limelight=Portátil</item>
         <item>com.maxrave.simpmusic=Música</item>
         <item>com.netflix.mediaclient=Netflix</item>
-        <item>io.github.jqssun.airplay=AirPlay iPhone</item>
+        <item>io.github.jqssun.airplay=AirPlay</item>
+        <item>org.courville.nova=Cine USB</item>
         <item>org.jellyfin.androidtv=Jellyfin</item>
-        <item>org.courville.nova=Cine USB / Red</item>
-        <item>com.swordfish.lemuroid=Retro Gaming</item>
+        <item>com.swordfish.lemuroid=Retro</item>
         <item>com.phlox.tvwebbrowser=Navegador</item>
     </string-array>
     <!-- A tile's artwork instead of the app's banner: "package=drawable", a banner_* drawable bundled with the
@@ -372,7 +372,7 @@
     <!-- true colours the Wi-Fi pill's icon green while the TV is online and leaves it white while it is not (dark on
          the focused pill either way), so the connection shows at a glance, also as an icon-only button. Can also be
          set with "wifi_status_color": true in a theme's config.json. -->
-    <bool name="wifi_status_color">true</bool>
+    <bool name="wifi_status_color">false</bool>
     <!-- With wifi_status_color: the icon orange while the TV is connected but Android has not reached the internet
          through it (a hotel or holiday-park Wi-Fi waiting for its login page) and red while it is offline, instead
          of white for both. Can also be set with "wifi_status_warnings": true in a theme's config.json. -->
@@ -410,7 +410,7 @@
     <bool name="inputs_cec_state_only">false</bool>
     <!-- Names under every tile, not only the focused one: unfocused names stay dimmed, the focused one is full white.
          With dock_row the band grows down to hold the dock's names too. -->
-    <bool name="always_show_names">true</bool>
+    <bool name="always_show_names">false</bool>
     <!-- Wallpapers decode as RGB_565 (2 bytes a pixel, 4 MB at 1080p), which bands dark gradients such as a night
          sky, most of all under wallpaper_dim. true decodes them in 32-bit colour: 8 MB, for TVs with 2 GB or more. -->
     <bool name="wallpaper_true_color">false</bool>

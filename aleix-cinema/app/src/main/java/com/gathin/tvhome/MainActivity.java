@@ -564,9 +564,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             centerCompactHeader();
         }
         if (cfg.headerWhite) {
-            // The clock's own white for the date and the line before it, instead of their dimmed whites.
-            ((TextView) findViewById(R.id.date)).setTextColor(Color.WHITE);
-            findViewById(R.id.clockDivider).setBackgroundColor(Color.WHITE);
+            ((TextView) findViewById(R.id.date)).setTextColor(0xFFA1A1AA);
+            findViewById(R.id.clockDivider).setBackgroundColor(0x28FFFFFF);
         }
         if (getResources().getBoolean(R.bool.rtl_menu_bar)) {
             // Center Hebrew greetings over the numeric time, independent of a visible AM/PM label. The clock's row
@@ -2334,14 +2333,26 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             root.setBackground(com.gathin.tvhome.remote.AleixStudioTheme.buildBackdropDrawable(this));
         }
         if (aleixBadge != null) {
-            aleixBadge.setBackground(com.gathin.tvhome.remote.AleixStudioTheme.buildBadgeDrawable(pal, density));
-            aleixBadge.setTextColor(pal.accentText);
+            aleixBadge.setBackground(null);
+            aleixBadge.setTextColor(0xFFF4F4F5);
         }
         if (greetingBar != null) {
-            greetingBar.setBackgroundColor(pal.accent);
+            greetingBar.setBackground(com.gathin.tvhome.remote.AleixStudioTheme.buildSignalDot(pal.accent));
         }
-        if (glass != null && !festive) {
-            glass.setAccent(pal.accent);
+        if (glass != null) {
+            glass.setVisibility(View.GONE);
+        }
+        if (adapter != null) {
+            adapter.notifyDataSetChanged();
+        }
+        Handler bg = statsBg;
+        if (showStats && bg != null) {
+            bg.post(() -> {
+                CharSequence line = readAleixStatusLine();
+                handler.post(() -> {
+                    if (showStats && stats != null) stats.setText(line);
+                });
+            });
         }
     }
 
@@ -2355,19 +2366,18 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         boolean pcOnline = stremioPcUp || sunshineUp;
 
         int s0 = sb.length();
-        sb.append(pcOnline ? "● PC ONLINE" : "○ PC OFF");
-        sb.setSpan(new ForegroundColorSpan(pcOnline ? 0xFF4ADE80 : 0x80FFFFFF),
+        sb.append(pcOnline ? "PC EN LÍNEA" : "PC INACTIVO");
+        sb.setSpan(new ForegroundColorSpan(pcOnline ? 0xFFE4E4E7 : 0xFF52525B),
                 s0, sb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
 
         if ("pc".equals(com.gathin.tvhome.remote.AleixStudioTheme.getStremioMode(this))) {
-            sb.append("   ·   ");
+            sb.append("   /   ");
             int s1 = sb.length();
-            sb.append(stremioPcUp ? "⚡ STREMIO PC 21GB+" : "⚡ STREMIO PC (OFF)");
-            sb.setSpan(new ForegroundColorSpan(stremioPcUp ? pal.accentText : 0xFFFBBF24),
+            sb.append(stremioPcUp ? "STREMIO PC 21GB+" : "STREMIO PC OFF");
+            sb.setSpan(new ForegroundColorSpan(stremioPcUp ? pal.accent : 0xFF71717A),
                     s1, sb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         }
 
-        // USB drive indicator if plugged in
         File[] mounts = new File("/storage").listFiles();
         if (mounts != null) {
             for (File m : mounts) {
@@ -2375,10 +2385,10 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                 if ("emulated".equals(n) || "self".equals(n) || !m.isDirectory() || !m.canRead()) continue;
                 try {
                     long gb = m.getUsableSpace() / (1024L * 1024L * 1024L);
-                    sb.append("   ·   ");
+                    sb.append("   /   ");
                     int sUsb = sb.length();
                     sb.append("USB ").append(String.valueOf(gb)).append(" GB");
-                    sb.setSpan(new ForegroundColorSpan(0xFF38BDF8), sUsb, sb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                    sb.setSpan(new ForegroundColorSpan(0xFFE4E4E7), sUsb, sb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
                     break;
                 } catch (Exception ignored) {}
             }
@@ -2387,14 +2397,14 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         long[] mem = memUsedOfTotalMb();
         if (mem != null && mem[1] > 0) {
             long freeMb = Math.max(0, mem[1] - mem[0]);
-            sb.append("   ·   ").append(String.valueOf(freeMb)).append(" MB libres");
+            sb.append("   /   ").append(String.valueOf(freeMb)).append(" MB LIBRES");
         }
         try (java.io.BufferedReader br = new java.io.BufferedReader(
                 new java.io.FileReader("/sys/class/thermal/thermal_zone0/temp"))) {
             String t = br.readLine();
             if (t != null) {
                 int c = Math.round(Integer.parseInt(t.trim()) / 1000f);
-                sb.append("   ·   ").append(String.valueOf(c)).append("°C");
+                sb.append("   /   ").append(String.valueOf(c)).append("°C");
             }
         } catch (Exception ignored) {}
         return sb;

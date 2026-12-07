@@ -376,6 +376,7 @@ public final class AleixRemoteServer {
         if (name.endsWith(".html")) return "text/html; charset=utf-8";
         if (name.endsWith(".json") || name.endsWith(".webmanifest")) return "application/manifest+json; charset=utf-8";
         if (name.endsWith(".svg")) return "image/svg+xml";
+        if (name.endsWith(".woff2")) return "font/woff2";
         if (name.endsWith(".js")) return "application/javascript; charset=utf-8";
         if (name.endsWith(".css")) return "text/css; charset=utf-8";
         return "application/octet-stream";

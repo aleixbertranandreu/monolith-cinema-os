@@ -126,12 +126,10 @@
             android:id="@+id/heroName"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:textColor="#FFFFFFFF"
-            android:textSize="54sp"
-            android:fontFamily="@string/font_medium"
-            android:letterSpacing="-0.01"
-            android:shadowColor="#B3000000"
-            android:shadowRadius="8"
+            android:textColor="#FFF4F4F5"
+            android:textSize="44sp"
+            android:fontFamily="@font/geist_light"
+            android:letterSpacing="-0.03"
             android:includeFontPadding="false"
             android:singleLine="true" />
 
@@ -192,30 +190,35 @@
                     android:layout_height="wrap_content"
                     android:orientation="horizontal"
                     android:gravity="center_vertical"
-                    android:layout_marginBottom="6dp">
+                    android:layout_marginBottom="10dp">
+
+                    <View
+                        android:id="@+id/greetingBar"
+                        android:layout_width="6dp"
+                        android:layout_height="6dp"
+                        android:layout_marginEnd="10dp"
+                        android:background="#FFE5484D" />
 
                     <TextView
                         android:id="@+id/aleixBadge"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginEnd="12dp"
-                        android:paddingStart="10dp"
-                        android:paddingEnd="10dp"
-                        android:paddingTop="3dp"
-                        android:paddingBottom="3dp"
                         android:text="ALEIX CINEMA"
-                        android:textColor="#FF93C5FD"
+                        android:textColor="#FFF4F4F5"
                         android:textSize="11sp"
-                        android:fontFamily="@string/font_medium"
-                        android:letterSpacing="0.18"
+                        android:fontFamily="@font/geist_mono_medium"
+                        android:letterSpacing="0.22"
                         android:singleLine="true" />
 
-                    <View
-                        android:id="@+id/greetingBar"
-                        android:layout_width="3dp"
-                        android:layout_height="14dp"
-                        android:layout_marginEnd="9dp"
-                        android:background="#FF3B82F6" />
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="10dp"
+                        android:layout_marginEnd="10dp"
+                        android:text="/"
+                        android:textColor="#FF3F3F46"
+                        android:textSize="11sp"
+                        android:fontFamily="@font/geist_mono_regular" />
 
                     <TextView
                         android:id="@+id/greeting"
@@ -224,12 +227,10 @@
                         android:layout_height="wrap_content"
                         android:singleLine="true"
                         android:ellipsize="end"
-                        android:textColor="#E6FFFFFF"
-                        android:textSize="15sp"
-                        android:fontFamily="@string/font_medium"
+                        android:textColor="#FFA1A1AA"
+                        android:textSize="11sp"
+                        android:fontFamily="@font/geist_mono_regular"
                         android:letterSpacing="0.16"
-                        android:shadowColor="#CC000000"
-                        android:shadowRadius="4"
                         android:textAllCaps="true" />
                 </LinearLayout>
 
@@ -245,10 +246,10 @@
                         android:layout_height="wrap_content"
                         android:format12Hour="h:mm"
                         android:format24Hour="HH:mm"
-                        android:textColor="#FFFFFFFF"
-                        android:textSize="56sp"
-                        android:fontFamily="@string/font_medium"
-                        android:letterSpacing="-0.02"
+                        android:textColor="#FFF4F4F5"
+                        android:textSize="62sp"
+                        android:fontFamily="@font/geist_light"
+                        android:letterSpacing="-0.03"
                         android:fontFeatureSettings="tnum"
                         android:includeFontPadding="false" />
 
@@ -307,14 +308,14 @@
                             android:layout_height="wrap_content"
                             android:singleLine="@bool/date_single_line"
                             android:maxLines="2"
-                            android:lineSpacingExtra="6dp"
+                            android:lineSpacingExtra="4dp"
                             android:ellipsize="end"
                             android:format12Hour="@string/date_format_home"
                             android:format24Hour="@string/date_format_home"
-                            android:textColor="#F2FFFFFF"
-                            android:textSize="16sp"
-                            android:fontFamily="@string/font_medium"
-                            android:letterSpacing="0.10"
+                            android:textColor="#FFA1A1AA"
+                            android:textSize="12sp"
+                            android:fontFamily="@font/geist_mono_regular"
+                            android:letterSpacing="0.14"
                             android:textAllCaps="true" />
 
                         <!-- Lunar date ("Lunar 13/9 · Year of the Horse"), shown when lunar_date is on. -->
@@ -346,13 +347,13 @@
                 android:layout_alignStart="@id/leftBlock"
                 android:gravity="left"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
+                android:layout_marginTop="10dp"
                 android:singleLine="true"
                 android:ellipsize="end"
-                android:textColor="#E6FFFFFF"
-                android:textSize="15sp"
-                android:fontFamily="@string/font_medium"
-                android:letterSpacing="0.03"
+                android:textColor="#FF71717A"
+                android:textSize="11.5sp"
+                android:fontFamily="@font/geist_mono_regular"
+                android:letterSpacing="0.10"
                 android:focusable="false"
                 android:visibility="gone" />
 

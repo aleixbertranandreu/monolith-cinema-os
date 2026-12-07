@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machined Double-Bezel (Doppelrand) Monolith Tile — Unfocused State -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Outer architectural shell -->
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="#FF16161A" />
+            <stroke android:width="1dp" android:color="#1AFFFFFF" />
+            <corners android:radius="14dp" />
+        </shape>
+    </item>
+    <!-- Inner matte carbon core (concentric radius = 14 - 2.5 = 11.5dp) -->
+    <item android:left="2.5dp" android:top="2.5dp" android:right="2.5dp" android:bottom="2.5dp">
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="270"
+                android:startColor="#FF141418"
+                android:endColor="#FF0D0D10" />
+            <stroke android:width="0.75dp" android:color="#10FFFFFF" />
+            <corners android:radius="11.5dp" />
+        </shape>
+    </item>
+</layer-list>

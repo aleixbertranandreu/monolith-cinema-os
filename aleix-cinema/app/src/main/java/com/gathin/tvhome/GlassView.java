@@ -83,38 +83,6 @@ public class GlassView extends View {
 
     @Override
     protected void onDraw(Canvas canvas) {
-        float inset = 6f * density;   // room for the glow
-        rect.set(inset, inset, getWidth() - inset, getHeight() - inset);
-
-        // Outer glow: thin rings across the inset, each a little fainter, so it fades out smoothly. Three wide
-        // strokes left visible bands once the glow took an app's colour at a stronger alpha. The hardware layer
-        // caches the result, so the rings cost one draw, not one per frame of the spring.
-        if (!flat || halo) {
-            int rings = 12;
-            float step = inset / rings;
-            int alpha = flat ? glowAlpha / 2 : glowAlpha;
-            glow.setStrokeWidth(step + 0.5f);
-            for (int i = 0; i < rings; i++) {
-                float o = step * (i + 0.5f);
-                float t = 1f - (float) i / rings;
-                glow.setColor(Math.round(alpha * t) << 24 | glowRgb);
-                canvas.drawRoundRect(rect.left - o, rect.top - o, rect.right + o, rect.bottom + o, radius + o, radius + o, glow);
-            }
-        }
-        if (flat) {
-            canvas.drawRoundRect(rect, radius, radius, rim);
-            return;
-        }
-
-        canvas.drawRoundRect(rect, radius, radius, fill);
-
-        // Sheen across the top 45%: clipRect stays on the GPU (clipPath did not on the MT5895) and
-        // the round rect under it keeps the top corners rounded with a flat bottom edge.
-        canvas.save();
-        canvas.clipRect(rect.left, rect.top, rect.right, rect.top + rect.height() * 0.45f);
-        canvas.drawRoundRect(rect, radius, radius, specular);
-        canvas.restore();
-
-        canvas.drawRoundRect(rect, radius, radius, rim);
+        // Architectural inverted platinum monolith tiles render their own focus state cleanly.
     }
 }
