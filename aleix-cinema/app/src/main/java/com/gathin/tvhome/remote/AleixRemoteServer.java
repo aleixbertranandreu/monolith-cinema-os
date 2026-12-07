@@ -305,11 +305,21 @@ public final class AleixRemoteServer {
                             AleixStudioTheme.clearCustomWallpaper(appCtx);
                         }
                         if (req.has("theme")) {
-                            AleixStudioTheme.setThemeId(appCtx, req.optString("theme", "sapphire"));
+                            AleixStudioTheme.setThemeId(appCtx, req.optString("theme", "leica"));
                         }
                         res.put("ok", true);
                         res.put("theme", AleixStudioTheme.getThemeId(appCtx));
                         res.put("hasWallpaper", AleixStudioTheme.hasCustomWallpaper(appCtx));
+                        break;
+                    case "/api/identity":
+                        AleixStudioTheme.setIdentity(appCtx,
+                                req.has("brand") ? req.optString("brand", "") : null,
+                                req.has("owner") ? req.optString("owner", "") : null,
+                                req.has("lang") ? req.optString("lang", "") : null);
+                        res.put("ok", true);
+                        res.put("brand", AleixStudioTheme.getBrandName(appCtx));
+                        res.put("owner", AleixStudioTheme.getOwnerName(appCtx));
+                        res.put("lang", AleixStudioTheme.getLang(appCtx));
                         break;
                     case "/api/stremio-server":
                         AleixBridge.setStremioServer(appCtx,

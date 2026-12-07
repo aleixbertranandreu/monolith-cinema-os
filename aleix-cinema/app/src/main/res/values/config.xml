@@ -96,14 +96,14 @@
     <string-array name="app_labels">
         <item>com.stremio.one=Stremio</item>
         <item>org.smarttube.stable=YouTube</item>
-        <item>com.limelight=Portátil</item>
-        <item>com.maxrave.simpmusic=Música</item>
+        <item>com.limelight=Workstation</item>
+        <item>com.maxrave.simpmusic=Music</item>
         <item>com.netflix.mediaclient=Netflix</item>
         <item>io.github.jqssun.airplay=AirPlay</item>
-        <item>org.courville.nova=Cine USB</item>
+        <item>org.courville.nova=Local Media</item>
         <item>org.jellyfin.androidtv=Jellyfin</item>
         <item>com.swordfish.lemuroid=Retro</item>
-        <item>com.phlox.tvwebbrowser=Navegador</item>
+        <item>com.phlox.tvwebbrowser=Browser</item>
     </string-array>
     <!-- A tile's artwork instead of the app's banner: "package=drawable", a banner_* drawable bundled with the
          launcher (res/drawable). banner_tv is a magenta field with the Live TV glyph. -->
@@ -305,10 +305,10 @@
          for Arabic with Western digits), instead of the TV's. For firmware
          that has no menu entry for the owner's language although the launcher is translated into it (a China-market
          Xiaomi offers Chinese and English only). Empty, the default, follows the TV. A theme can set it ("locale"). -->
-    <string name="locale" translatable="false">es</string>
+    <string name="locale" translatable="false">en</string>
 
-    <!-- A name after the greeting: "Mr. Trịnh" shows GOOD MORNING, MR. TRỊNH. Empty: the greeting alone. -->
-    <string name="greeting_name" translatable="false">Aleix</string>
+    <!-- A name after the greeting (live-customizable via PWA :8080 Identity settings). -->
+    <string name="greeting_name" translatable="false"></string>
     <!-- The greeting above the clock ("Good evening"). false hides it. Can also be set with "show_greeting" in a theme. -->
     <bool name="show_greeting">true</bool>
     <!-- The date and the line between the clock and the date in the clock's full white instead of dimmed. Can also be

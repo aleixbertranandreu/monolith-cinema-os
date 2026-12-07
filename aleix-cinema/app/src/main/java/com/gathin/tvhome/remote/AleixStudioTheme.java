@@ -32,10 +32,15 @@ public final class AleixStudioTheme {
     private static final String KEY_THEME = "theme";
     private static final String KEY_PC_HOST = "pc_host";
     private static final String KEY_STREMIO_MODE = "stremio_mode";
+    private static final String KEY_BRAND = "brand_name";
+    private static final String KEY_OWNER = "owner_name";
+    private static final String KEY_LANG = "ui_lang";
     private static final String WALLPAPER_NAME = "aleix_wallpaper.jpg";
 
     public static final String DEFAULT_THEME = "leica";
     public static final String DEFAULT_PC_HOST = "192.168.1.137";
+    public static final String DEFAULT_BRAND = "MONOLITH CINEMA";
+    public static final String DEFAULT_LANG = "en";
 
     private static final List<WeakReference<Runnable>> LISTENERS = new ArrayList<>();
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
@@ -132,6 +137,42 @@ public final class AleixStudioTheme {
     public static void setStremioMode(Context ctx, String mode) {
         String m = "pc".equals(mode) ? "pc" : "local";
         prefs(ctx).edit().putString(KEY_STREMIO_MODE, m).apply();
+        notifyChanged();
+    }
+
+    public static String getBrandName(Context ctx) {
+        String b = prefs(ctx).getString(KEY_BRAND, DEFAULT_BRAND);
+        return (b == null || b.trim().isEmpty()) ? DEFAULT_BRAND : b.trim();
+    }
+
+    public static String getOwnerName(Context ctx) {
+        String o = prefs(ctx).getString(KEY_OWNER, "");
+        return o == null ? "" : o.trim();
+    }
+
+    public static String getLang(Context ctx) {
+        String l = prefs(ctx).getString(KEY_LANG, DEFAULT_LANG);
+        return "es".equalsIgnoreCase(l) ? "es" : "en";
+    }
+
+    public static boolean isSpanish(Context ctx) {
+        return "es".equals(getLang(ctx));
+    }
+
+    public static void setIdentity(Context ctx, String brand, String owner, String lang) {
+        SharedPreferences.Editor ed = prefs(ctx).edit();
+        if (brand != null) {
+            String clean = brand.trim();
+            ed.putString(KEY_BRAND, clean.isEmpty() ? DEFAULT_BRAND : clean.substring(0, Math.min(28, clean.length())));
+        }
+        if (owner != null) {
+            String clean = owner.trim();
+            ed.putString(KEY_OWNER, clean.substring(0, Math.min(24, clean.length())));
+        }
+        if (lang != null) {
+            ed.putString(KEY_LANG, "es".equalsIgnoreCase(lang.trim()) ? "es" : "en");
+        }
+        ed.apply();
         notifyChanged();
     }
 

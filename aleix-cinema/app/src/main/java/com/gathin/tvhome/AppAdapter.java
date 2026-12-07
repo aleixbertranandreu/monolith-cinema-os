@@ -495,9 +495,10 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         h.icon.setImageDrawable(null);
         h.icon.setVisibility(View.GONE);
         h.label.setVisibility(View.GONE);
+        boolean es = com.gathin.tvhome.remote.AleixStudioTheme.isSpanish(ctx);
         h.tileIndex.setText(String.format(java.util.Locale.US, "%02d", position + 1));
-        h.tileTitle.setText(e.name);
-        h.tileTag.setText(monolithTagFor(e.pkg));
+        h.tileTitle.setText(monolithTitleFor(e.pkg, e.name, es));
+        h.tileTag.setText(monolithTagFor(e.pkg, es));
         h.applyMonolithStyle(focused, com.gathin.tvhome.remote.AleixStudioTheme.getPalette(ctx).accent);
         h.card.setOnClickListener(v -> launch(e));
         h.card.setOnLongClickListener(v -> {
@@ -904,21 +905,38 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         return 16f * density * Math.min(1f, tileWidthPx / (DESIGN_W_DP * density));
     }
 
-    /** Quiet editorial category micro-tag for each curated cinema destination (no hype copy, no icons). */
-    private static String monolithTagFor(String pkg) {
-        if (pkg == null) return "SISTEMA";
+    static String monolithTitleFor(String pkg, String fallback, boolean es) {
+        if (pkg == null) return fallback;
         switch (pkg) {
-            case "com.stremio.one": return "CINE · STREAM";
-            case "org.smarttube.stable": return "VÍDEO";
-            case "com.limelight": return "ESTACIÓN PC";
+            case "com.stremio.one": return "Stremio";
+            case "org.smarttube.stable": return "YouTube";
+            case "com.limelight": return es ? "Portátil" : "Workstation";
+            case "com.maxrave.simpmusic": return es ? "Música" : "Music";
+            case "com.netflix.mediaclient": return "Netflix";
+            case "io.github.jqssun.airplay": return "AirPlay";
+            case "org.courville.nova": return es ? "Cine USB" : "Local Media";
+            case "org.jellyfin.androidtv": return "Jellyfin";
+            case "com.phlox.tvwebbrowser": return es ? "Navegador" : "Browser";
+            case "com.swordfish.lemuroid": return "Retro";
+            default: return fallback;
+        }
+    }
+
+    /** Quiet editorial category micro-tag for each curated cinema destination (EN default / ES live). */
+    private static String monolithTagFor(String pkg, boolean es) {
+        if (pkg == null) return es ? "SISTEMA" : "SYSTEM";
+        switch (pkg) {
+            case "com.stremio.one": return es ? "CINE · STREAM" : "CINEMA · STREAM";
+            case "org.smarttube.stable": return es ? "VÍDEO" : "VIDEO";
+            case "com.limelight": return es ? "ESTACIÓN PC" : "PC STREAM";
             case "com.maxrave.simpmusic": return "AUDIO";
             case "com.netflix.mediaclient": return "SERIES";
             case "io.github.jqssun.airplay": return "IOS CAST";
-            case "org.courville.nova": return "LOCAL · USB";
-            case "org.jellyfin.androidtv": return "SERVIDOR";
+            case "org.courville.nova": return es ? "LOCAL · USB" : "USB · LAN";
+            case "org.jellyfin.androidtv": return es ? "SERVIDOR" : "SERVER";
             case "com.phlox.tvwebbrowser": return "WEB";
-            case "com.swordfish.lemuroid": return "CONSOLAS";
-            default: return "SISTEMA";
+            case "com.swordfish.lemuroid": return es ? "CONSOLAS" : "CONSOLES";
+            default: return es ? "SISTEMA" : "SYSTEM";
         }
     }
 

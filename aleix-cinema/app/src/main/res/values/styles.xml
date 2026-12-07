@@ -6,31 +6,29 @@
         <item name="android:windowAnimationStyle">@null</item>
     </style>
 
-    <!-- Precision matte-anodized top controls -->
+    <!-- Minimalist architectural text controls (flush top-right axis, inverted Platinum on focus) -->
     <style name="TopButtonBase">
         <item name="android:layout_width">wrap_content</item>
-        <item name="android:layout_height">38dp</item>
-        <item name="android:layout_marginStart">8dp</item>
-        <item name="android:paddingStart">14dp</item>
-        <item name="android:paddingEnd">16dp</item>
+        <item name="android:layout_height">26dp</item>
+        <item name="android:layout_marginStart">14dp</item>
+        <item name="android:paddingStart">9dp</item>
+        <item name="android:paddingEnd">9dp</item>
         <item name="android:gravity">center</item>
         <item name="android:background">@drawable/pill_bg</item>
         <item name="android:textColor">@drawable/pill_text</item>
-        <item name="android:textSize">13.5sp</item>
-        <item name="android:fontFamily">@font/geist_regular</item>
-        <item name="android:letterSpacing">0.01</item>
-        <item name="android:drawablePadding">8dp</item>
-        <item name="android:drawableTint">@drawable/pill_text</item>
+        <item name="android:textSize">10.5sp</item>
+        <item name="android:fontFamily">@font/geist_mono_medium</item>
+        <item name="android:letterSpacing">0.18</item>
+        <item name="android:textAllCaps">true</item>
         <item name="android:focusable">true</item>
         <item name="android:clickable">true</item>
     </style>
     <style name="TopButton" parent="TopButtonBase" />
 
     <style name="TopButtonIcon" parent="TopButtonBase">
-        <item name="android:layout_width">38dp</item>
-        <item name="android:paddingStart">8dp</item>
-        <item name="android:paddingEnd">8dp</item>
-        <item name="android:drawablePadding">0dp</item>
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:paddingStart">9dp</item>
+        <item name="android:paddingEnd">9dp</item>
     </style>
 
     <style name="SettingsRow">

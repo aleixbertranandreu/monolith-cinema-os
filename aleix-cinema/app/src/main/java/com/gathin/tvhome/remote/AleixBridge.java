@@ -588,6 +588,9 @@ public final class AleixBridge {
             boolean sunshineUp = AleixStudioTheme.probePort(pcHost, 47989, 220);
             root.put("theme", AleixStudioTheme.getThemeId(ctx));
             root.put("hasWallpaper", AleixStudioTheme.hasCustomWallpaper(ctx));
+            root.put("brand", AleixStudioTheme.getBrandName(ctx));
+            root.put("owner", AleixStudioTheme.getOwnerName(ctx));
+            root.put("lang", AleixStudioTheme.getLang(ctx));
             root.put("pcHost", pcHost);
             root.put("pcOnline", stremioServerUp || sunshineUp);
             root.put("sunshineOnline", sunshineUp);

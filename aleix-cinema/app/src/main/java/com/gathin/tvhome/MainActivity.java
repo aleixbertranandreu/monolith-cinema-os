@@ -148,9 +148,11 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     private GlassView glass;
     private View ambient;
     private TextView heroName;
-    /** The top shelf: heroName, plus the cinematic shelf's "Last opened" line and dock position dots. */
+    /** The top shelf: heroName, plus descriptor and 01 / 10 counter. */
     private View hero;
     private TextView heroMeta;
+    private TextView heroCounter;
+    private float lastDockTopY = -1f;
     private LinearLayout heroDots;
     /** Cinematic top shelf (config.xml, cinematic_home): the focused dock app's artwork behind a larger shelf. */
     private boolean cinematic;
@@ -541,6 +543,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         // shelf would render it through an offscreen buffer first, as the glow above notes.
         hero.forceHasOverlappingRendering(false);
         heroMeta = findViewById(R.id.heroMeta);
+        heroCounter = findViewById(R.id.heroCounter);
         heroDots = findViewById(R.id.heroDots);
         heroArt = findViewById(R.id.heroArt);
         cinematic = cfg.cinematicHome;
@@ -1922,12 +1925,13 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                 if (!animations || reducedMotion) grid.scrollBy(0, dy);
                 else grid.smoothScrollBy(0, dy);
             }
-            showHero(position, scroll ? r.top - dy : r.top);
+            float dockTop = scroll ? r.top - dy : r.top;
+            lastDockTopY = dockTop;
+            showHero(position, dockTop);
         } else {
-            // Below the dock (or in a plain grid) the glow follows the tile without the big name; letting it
-            // fade out left the grid on plain black.
-            showGlowOnly(position);
-            // Scroll just enough so the whole glass (not only the tile) is visible.
+            // Keep Hero Stage & 01 / 10 counter active seamlessly across Row 2 monoliths too
+            float yAnchor = lastDockTopY > 0f ? lastDockTopY : (grid.getTop() + grid.getPaddingTop() + 6f * density);
+            showHero(position, yAnchor);
             revealRect.set(0, -(int) pad * 2, item.getWidth(), item.getHeight() + (int) pad);
             grid.requestChildRectangleOnScreen(item, revealRect, reducedMotion);
         }
@@ -2025,14 +2029,24 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         }
     }
 
-    /** The shelf's text for this dock app: its name and refined monospace cinema descriptor. */
+    /** The shelf's text for any monolith tile (Row 1 or Row 2): localized title, descriptor, and 01 / 10 counter. */
     private void fillHero(int position, String label) {
-        heroName.setText(label);
+        boolean es = com.gathin.tvhome.remote.AleixStudioTheme.isSpanish(this);
+        String pkg = adapter != null ? adapter.packageAt(position) : "";
+        heroName.setText(AppAdapter.monolithTitleFor(pkg, label, es));
         if (!cinematic) {
             if (heroMeta != null) {
                 heroMeta.setVisibility(View.VISIBLE);
-                String pkg = adapter != null ? adapter.packageAt(position) : "";
-                heroMeta.setText(String.format(Locale.US, "%02d  —  %s", position + 1, heroDescriptorFor(pkg)));
+                heroMeta.setText(String.format(Locale.US, "%02d  —  %s", position + 1, heroDescriptorFor(pkg, es)));
+            }
+            if (heroCounter != null && adapter != null) {
+                int total = Math.max(1, adapter.appCount());
+                String cur = String.format(Locale.US, "%02d", position + 1);
+                String rest = String.format(Locale.US, " / %02d", total);
+                android.text.SpannableStringBuilder csb = new android.text.SpannableStringBuilder(cur + rest);
+                csb.setSpan(new ForegroundColorSpan(0xFFF4F4F5), 0, cur.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                csb.setSpan(new ForegroundColorSpan(0xFF3F3F46), cur.length(), csb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                heroCounter.setText(csb);
             }
             return;
         }
@@ -2040,18 +2054,23 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         updateHeroDots(position);
     }
 
-    private String heroDescriptorFor(String pkg) {
-        if (pkg == null) return "SALA PRIVADA";
+    private String heroDescriptorFor(String pkg, boolean es) {
+        if (pkg == null) return es ? "SALA PRIVADA" : "PRIVATE CINEMA";
+        boolean remoteServer = "pc".equals(com.gathin.tvhome.remote.AleixStudioTheme.getStremioMode(this));
         switch (pkg) {
             case "com.stremio.one":
-                return "pc".equals(com.gathin.tvhome.remote.AleixStudioTheme.getStremioMode(this))
-                        ? "CINE EN ALTA DEFINICIÓN · SERVIDOR EN RED"
-                        : "CINE Y SERIES EN ALTA DEFINICIÓN";
-            case "org.smarttube.stable": return "VÍDEO 4K SIN ANUNCIOS";
-            case "com.limelight": return "ESCRITORIO Y JUEGOS · 1080P 60 FPS";
-            case "com.maxrave.simpmusic": return "AUDIO EN SALA";
-            case "com.netflix.mediaclient": return "CATÁLOGO DE SERIES Y CINE";
-            default: return "SALA PRIVADA";
+                if (es) return remoteServer ? "CINE EN ALTA DEFINICIÓN · SERVIDOR EN RED" : "CINE Y SERIES EN ALTA DEFINICIÓN";
+                return remoteServer ? "HIGH-DEFINITION CINEMA · NETWORK SERVER" : "HIGH-DEFINITION CINEMA & SERIES";
+            case "org.smarttube.stable": return es ? "VÍDEO 4K SIN ANUNCIOS" : "AD-FREE 4K VIDEO";
+            case "com.limelight": return es ? "ESCRITORIO Y JUEGOS · 1080P 60 FPS" : "DESKTOP & GAMING · 1080P 60 FPS";
+            case "com.maxrave.simpmusic": return es ? "AUDIO EN SALA" : "ROOM AUDIO PLAYBACK";
+            case "com.netflix.mediaclient": return es ? "CATÁLOGO DE SERIES Y CINE" : "SERIES & FILM CATALOG";
+            case "io.github.jqssun.airplay": return es ? "TRANSMISIÓN INALÁMBRICA APPLE" : "WIRELESS APPLE STREAMING";
+            case "org.courville.nova": return es ? "REPRODUCTOR LOCAL · USB Y RED SMB" : "LOCAL PLAYER · USB & SMB";
+            case "org.jellyfin.androidtv": return es ? "BIBLIOTECA MULTIMEDIA PERSONAL" : "PERSONAL MEDIA SERVER";
+            case "com.phlox.tvwebbrowser": return es ? "NAVEGACIÓN WEB EN PANTALLA GRANDE" : "FULLSCREEN WEB BROWSING";
+            case "com.swordfish.lemuroid": return es ? "EMULACIÓN DE CONSOLAS CLÁSICAS" : "CLASSIC CONSOLE EMULATION";
+            default: return es ? "SALA PRIVADA" : "PRIVATE CINEMA";
         }
     }
 
@@ -2351,21 +2370,30 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     private void applyAleixStudioTheme() {
         com.gathin.tvhome.remote.AleixStudioTheme.Palette pal =
                 com.gathin.tvhome.remote.AleixStudioTheme.getPalette(this);
+        boolean es = com.gathin.tvhome.remote.AleixStudioTheme.isSpanish(this);
         if (root != null) {
             root.setBackground(com.gathin.tvhome.remote.AleixStudioTheme.buildBackdropDrawable(this));
         }
         if (aleixBadge != null) {
             aleixBadge.setBackground(null);
+            aleixBadge.setText(com.gathin.tvhome.remote.AleixStudioTheme.getBrandName(this).toUpperCase(Locale.US));
             aleixBadge.setTextColor(0xFFF4F4F5);
         }
         if (greetingBar instanceof ImageView) {
             ((ImageView) greetingBar).setImageResource(R.drawable.ic_monolith_mark);
         }
+        TextView btnSet = findViewById(R.id.btnSettings);
+        if (btnSet != null) btnSet.setText(es ? "AJUSTES" : "SETTINGS");
+        if (btnLibraryTop instanceof TextView) ((TextView) btnLibraryTop).setText("APPS");
+        updateGreeting();
         if (glass != null) {
             glass.setVisibility(View.GONE);
         }
         if (adapter != null) {
             adapter.notifyDataSetChanged();
+            if (lastFocused >= 0 && lastFocused < adapter.appCount()) {
+                fillHero(lastFocused, adapter.labelAt(lastFocused));
+            }
         }
         Handler bg = statsBg;
         if (showStats && bg != null) {
@@ -2380,20 +2408,23 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
 
     private CharSequence readAleixStatusLine() {
         android.text.SpannableStringBuilder sb = new android.text.SpannableStringBuilder();
+        boolean es = com.gathin.tvhome.remote.AleixStudioTheme.isSpanish(this);
         String pcHost = com.gathin.tvhome.remote.AleixStudioTheme.getPcHost(this);
         boolean stremioPcUp = com.gathin.tvhome.remote.AleixStudioTheme.probePort(pcHost, 11470, 220);
         boolean sunshineUp = stremioPcUp || com.gathin.tvhome.remote.AleixStudioTheme.probePort(pcHost, 47989, 220);
         boolean pcOnline = stremioPcUp || sunshineUp;
 
         int s0 = sb.length();
-        sb.append(pcOnline ? "ESTACIÓN ACTIVA" : "ESTACIÓN INACTIVA");
+        sb.append(es ? (pcOnline ? "ESTACIÓN ACTIVA" : "ESTACIÓN INACTIVA")
+                : (pcOnline ? "WORKSTATION ONLINE" : "WORKSTATION IDLE"));
         sb.setSpan(new ForegroundColorSpan(pcOnline ? 0xFFD4D4D8 : 0xFF52525B),
                 s0, sb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
 
         if ("pc".equals(com.gathin.tvhome.remote.AleixStudioTheme.getStremioMode(this))) {
             sb.append("   ·   ");
             int s1 = sb.length();
-            sb.append(stremioPcUp ? "SERVIDOR EN RED" : "SERVIDOR OFF");
+            sb.append(es ? (stremioPcUp ? "SERVIDOR EN RED" : "SERVIDOR OFF")
+                    : (stremioPcUp ? "NETWORK SERVER" : "SERVER OFFLINE"));
             sb.setSpan(new ForegroundColorSpan(stremioPcUp ? 0xFFA1A1AA : 0xFF52525B),
                     s1, sb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         }
@@ -2881,6 +2912,25 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     }
 
     private void updateGreeting() {
+        if (greeting == null) return;
+        int hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY);
+        boolean es = com.gathin.tvhome.remote.AleixStudioTheme.isSpanish(this);
+        String base;
+        if (es) {
+            if (hour < 6 || hour >= 21) base = "Buenas noches";
+            else if (hour < 12) base = "Buenos días";
+            else base = "Buenas tardes";
+        } else {
+            if (hour < 5 || hour >= 18) base = "Good evening";
+            else if (hour < 12) base = "Good morning";
+            else base = "Good afternoon";
+        }
+        String owner = com.gathin.tvhome.remote.AleixStudioTheme.getOwnerName(this);
+        greeting.setText(owner.isEmpty() ? base : (base + ", " + owner));
+    }
+
+    @SuppressWarnings("unused")
+    private void updateGreetingLegacy() {
         int hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY);
         int res;
         // Locale-specific day parts (app language on Android 13+).
@@ -3118,17 +3168,20 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                 flame = 4;
                 steady = true;
             } else if (wifi) {
-                WifiManager wm = (WifiManager) getApplicationContext().getSystemService(Context.WIFI_SERVICE);
-                WifiInfo info = wm != null ? wm.getConnectionInfo() : null;
-                String ssid = info != null ? info.getSSID() : null;
-                flame = info != null ? Math.max(1, Math.min(4, WifiManager.calculateSignalLevel(info.getRssi(), 5))) : 3;
-                if (ssid != null) {
-                    ssid = ssid.replace("\"", "").trim();
-                    if (!ssid.isEmpty() && !ssid.contains("unknown") && !ssid.equals("0x")) text = ssid;
-                }
+                // Keep top bar privacy-safe & minimalist: display clean WI-FI instead of exposing private SSID
+                text = "WI-FI";
             }
         } catch (Exception ignored) {
         }
+        if (!online) text = com.gathin.tvhome.remote.AleixStudioTheme.isSpanish(this) ? "SIN RED" : "OFFLINE";
+        else if (!text.equals("WI-FI")) text = "LAN";
+        btnWifi.setText(text);
+        btnWifi.setCompoundDrawablesRelativeWithIntrinsicBounds(0, 0, 0, 0);
+        return;
+    }
+
+    @SuppressWarnings("unused")
+    private void updateWifiLabelLegacy(boolean online, boolean ethernet, boolean vpn, boolean validated, int icon, int flame, boolean steady, String text) {
         // With a VPN app configured, a VPN that is down matters too: show a red "VPN off" capsule then.
         boolean vpnDown = !vpn && online && !vpnApp.isEmpty();
         if (vpnPill) updateVpnPill(vpn);
