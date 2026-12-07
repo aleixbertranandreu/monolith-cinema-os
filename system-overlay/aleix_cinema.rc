@@ -1,0 +1,19 @@
+# Aleix Cinema OS — Persistent boot tuning & root command bridge
+service aleix_boot /vendor/bin/sh /vendor/bin/aleix_boot.sh
+    class late_start
+    user root
+    group root
+    oneshot
+    disabled
+    seclabel u:r:recovery:s0
+
+service aleix_bridge /vendor/bin/sh /vendor/bin/aleix_bridge.sh
+    class late_start
+    user root
+    group root
+    disabled
+    seclabel u:r:recovery:s0
+
+on property:sys.boot_completed=1
+    start aleix_boot
+    start aleix_bridge

@@ -1,0 +1,74 @@
+#!/system/bin/sh
+# Aleix Cinema OS — Boot-time tuning, PQ restoration & lightweight root command bridge
+# Runs as root on sys.boot_completed=1 via /vendor/etc/init/aleix_cinema.rc
+
+LOG=/data/local/tmp/aleix_boot.log
+echo "=== Aleix Cinema Boot $(date) ===" > "$LOG"
+
+# 1. CPU governor: schedutil (cool idle, instant 1.464GHz burst)
+for gov in /sys/devices/system/cpu/cpu*/cpufreq/scaling_governor; do
+  echo schedutil > "$gov" 2>/dev/null || true
+done
+
+# 2. ZRAM zstd (640MB) for maximum usable RAM on 1GB hardware
+if ! grep -q "\[zstd\]" /sys/block/zram0/comp_algorithm 2>/dev/null; then
+  swapoff /dev/block/zram0 2>/dev/null || true
+  echo 1 > /sys/block/zram0/reset 2>/dev/null || true
+  echo zstd > /sys/block/zram0/comp_algorithm 2>/dev/null || true
+  echo 671088640 > /sys/block/zram0/disksize 2>/dev/null || true
+  mkswap /dev/block/zram0 >/dev/null 2>&1 || true
+  swapon -p 100 /dev/block/zram0 2>/dev/null || true
+fi
+
+# 3. VM & animation tuning
+echo 100 > /proc/sys/vm/swappiness
+echo 60 > /proc/sys/vm/vfs_cache_pressure
+echo 0 > /proc/sys/vm/page-cluster
+settings put global window_animation_scale 0.25 2>/dev/null || true
+settings put global transition_animation_scale 0.25 2>/dev/null || true
+settings put global animator_duration_scale 0.25 2>/dev/null || true
+device_config put activity_manager max_cached_processes 6 2>/dev/null || true
+
+# 4. World-writable hardware PQ nodes & config for live Aleix Cinema Picture Studio
+chmod 0755 /data/local/tmp 2>/dev/null || true
+chmod 0666 /sys/class/amvecm/brightness /sys/class/amvecm/contrast /sys/class/amvecm/saturation_hue \
+  /sys/class/amvecm/lc /sys/class/amvecm/pq_user_set /sys/class/amvecm/pc_mode \
+  /sys/class/amvecm/hdr_tmo /sys/class/video/aisr_en 2>/dev/null || true
+
+# 5. Apply saved Aleix PQ profile (defaults to Cinema 3m calibrated profile)
+PQ_CONF=/data/local/tmp/aleix_pq.conf
+if [ ! -f "$PQ_CONF" ]; then
+  cat << 'EOF' > "$PQ_CONF"
+PROFILE=cinema
+BRIGHTNESS=-4
+CONTRAST=8
+SATURATION=1.08
+LC=1
+BLK_EXT=1
+AISR=1
+PC_MODE=0
+EOF
+fi
+chmod 0666 "$PQ_CONF" 2>/dev/null || true
+. "$PQ_CONF"
+echo "${BRIGHTNESS:-0}" > /sys/class/amvecm/brightness 2>/dev/null || true
+echo "${CONTRAST:-0}" > /sys/class/amvecm/contrast 2>/dev/null || true
+if [ "${LC:-1}" = "1" ]; then
+  echo lc enable > /sys/class/amvecm/lc 2>/dev/null || true
+else
+  echo lc disable > /sys/class/amvecm/lc 2>/dev/null || true
+fi
+if [ "${BLK_EXT:-1}" = "1" ]; then
+  echo blk_ext_en > /sys/class/amvecm/pq_user_set 2>/dev/null || true
+else
+  echo blk_ext_dis > /sys/class/amvecm/pq_user_set 2>/dev/null || true
+fi
+echo "${AISR:-1}" > /sys/class/video/aisr_en 2>/dev/null || true
+setprop persist.vendor.sys.aipq true 2>/dev/null || true
+setprop persist.sys.sf.color_saturation "${SATURATION:-1.08}" 2>/dev/null || true
+service call SurfaceFlinger 1022 f "${SATURATION:-1.08}" >/dev/null 2>&1 || true
+
+# 6. Keep ADB accessible on home Wi-Fi
+setprop persist.adb.tls_server.enable 1 2>/dev/null || true
+
+echo "Boot tuning complete: profile=$PROFILE bright=$BRIGHTNESS contrast=$CONTRAST sat=$SATURATION" >> "$LOG"

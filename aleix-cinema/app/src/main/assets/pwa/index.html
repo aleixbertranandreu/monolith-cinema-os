@@ -1,0 +1,663 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Aleix Cinema" />
+  <meta name="theme-color" content="#090b10" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/icon.svg" />
+  <title>Aleix Cinema · Control</title>
+  <style>
+    :root {
+      --bg: #090b10;
+      --surface: #121621;
+      --surface-2: #191f2e;
+      --border: rgba(255,255,255,0.08);
+      --text: #f3f5f9;
+      --muted: #8b95a7;
+      --accent: #3b82f6;
+      --accent-soft: rgba(59,130,246,0.16);
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --radius: 18px;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; background: var(--bg); color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      min-height: 100dvh; overscroll-behavior: none;
+    }
+    body {
+      padding: calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 84px);
+      max-width: 1120px; margin: 0 auto;
+    }
+    header {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      margin-bottom: 16px; padding: 4px 2px;
+    }
+    .brand { display: flex; flex-direction: column; }
+    .brand h1 { margin: 0; font-size: 1.25rem; font-weight: 700; letter-spacing: 0.04em; }
+    .brand small { color: var(--muted); font-size: 0.78rem; margin-top: 2px; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px;
+      border-radius: 999px; background: var(--surface); border: 1px solid var(--border);
+      font-size: 0.78rem; color: var(--muted); white-space: nowrap;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 8px var(--ok); }
+    .dot.offline { background: var(--danger); box-shadow: 0 0 8px var(--danger); }
+
+    .tab-panel { display: none; animation: fade .15s ease; }
+    .tab-panel.active { display: block; }
+    @keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    @media (min-width: 820px) {
+      body { padding-bottom: 28px; }
+      .grid-2 { grid-template-columns: 1fr 1fr; align-items: start; }
+      .bottom-nav { position: static; margin-bottom: 18px; border-radius: var(--radius); border: 1px solid var(--border); }
+    }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 16px; margin-bottom: 14px;
+    }
+    .card h2 {
+      margin: 0 0 12px; font-size: 0.85rem; text-transform: uppercase;
+      letter-spacing: 0.1em; color: var(--muted); font-weight: 600;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+
+    button {
+      font: inherit; color: var(--text); background: var(--surface-2);
+      border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px;
+      cursor: pointer; transition: transform .08s ease, background .15s ease, border-color .15s ease;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      user-select: none; font-weight: 500;
+    }
+    button:active { transform: scale(0.95); background: rgba(255,255,255,0.12); }
+    button.primary { background: var(--accent); border-color: transparent; color: #fff; font-weight: 600; }
+    button.active-opt { background: var(--accent-soft); border-color: var(--accent); color: #93c5fd; }
+    button.danger { background: rgba(239,68,68,0.14); border-color: rgba(239,68,68,0.35); color: #fca5a5; }
+    button.sm { padding: 8px 11px; font-size: 0.82rem; border-radius: 10px; }
+
+    /* D-Pad */
+    .dpad {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+      max-width: 270px; margin: 6px auto 14px;
+    }
+    .dpad button { height: 64px; font-size: 1.25rem; border-radius: 18px; }
+    .dpad .ok {
+      background: linear-gradient(145deg, #3b82f6, #2563eb); border-color: rgba(255,255,255,0.2);
+      font-size: 1rem; font-weight: 700; box-shadow: 0 6px 20px rgba(37,99,235,0.35);
+    }
+    .dpad .spacer { visibility: hidden; pointer-events: none; }
+
+    .row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .row > * { flex: 1; min-width: 0; }
+
+    /* Trackpad */
+    .trackpad {
+      height: 150px; border-radius: 16px; background: radial-gradient(circle at 50% 40%, #1c2335, #0f131d);
+      border: 1px dashed rgba(255,255,255,0.14); display: flex; flex-direction: column;
+      align-items: center; justify-content: center; color: var(--muted); font-size: 0.85rem;
+      touch-action: none; position: relative; overflow: hidden; user-select: none;
+    }
+    .trackpad small { font-size: 0.72rem; opacity: 0.7; margin-top: 4px; }
+
+    input[type="text"], input[type="url"] {
+      width: 100%; background: #0c0f17; color: var(--text); border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px 14px; font: inherit; outline: none;
+    }
+    input[type="text"]:focus, input[type="url"]:focus { border-color: var(--accent); }
+
+    .slider-row { margin-bottom: 14px; }
+    .slider-head { display: flex; justify-content: space-between; font-size: 0.88rem; margin-bottom: 6px; }
+    .slider-head span:last-child { color: #93c5fd; font-variant-numeric: tabular-nums; font-weight: 600; }
+    input[type="range"] { width: 100%; accent-color: var(--accent); height: 6px; }
+
+    .toggle-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .profile-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 14px; }
+
+    .apps-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 10px; }
+    .app-btn {
+      flex-direction: column; align-items: flex-start; padding: 14px; text-align: left; min-height: 76px;
+      background: linear-gradient(180deg, #171c2a, #121621);
+    }
+    .app-btn strong { font-size: 0.92rem; line-height: 1.2; word-break: break-word; }
+    .app-btn span { font-size: 0.7rem; color: var(--muted); margin-top: 4px; }
+
+    .stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 12px; }
+    .stat-box { background: #0d1018; border: 1px solid var(--border); border-radius: 14px; padding: 12px; }
+    .stat-box .lbl { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+    .stat-box .val { font-size: 1.15rem; font-weight: 700; margin-top: 4px; font-variant-numeric: tabular-nums; }
+    .stat-box .sub { font-size: 0.74rem; color: var(--muted); margin-top: 2px; }
+
+    .file-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 0; border-bottom: 1px solid var(--border);
+    }
+    .file-item:last-child { border-bottom: none; }
+    .file-meta { min-width: 0; flex: 1; }
+    .file-meta .fn { font-size: 0.88rem; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .file-meta .fs { font-size: 0.74rem; color: var(--muted); margin-top: 2px; }
+    .file-acts { display: flex; gap: 6px; flex-shrink: 0; }
+
+    .bottom-nav {
+      position: fixed; left: 0; right: 0; bottom: 0;
+      background: rgba(14,18,28,0.92); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
+      padding: 8px 10px calc(env(safe-area-inset-bottom) + 8px); z-index: 20;
+    }
+    .bottom-nav button {
+      background: transparent; border: none; flex-direction: column; gap: 3px;
+      padding: 8px 4px; font-size: 0.72rem; color: var(--muted); border-radius: 12px;
+    }
+    .bottom-nav button.active { color: #fff; background: var(--accent-soft); }
+    .bottom-nav button .ico { font-size: 1.15rem; }
+
+    .toast {
+      position: fixed; top: calc(env(safe-area-inset-top) + 14px); left: 50%; transform: translateX(-50%);
+      background: #1e293b; color: #fff; border: 1px solid rgba(255,255,255,0.14);
+      padding: 10px 16px; border-radius: 999px; font-size: 0.85rem; opacity: 0; pointer-events: none;
+      transition: opacity .2s ease; z-index: 50; box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+    }
+    .toast.show { opacity: 1; }
+    .progress-bar { height: 6px; border-radius: 999px; background: #1e2433; overflow: hidden; margin-top: 8px; display: none; }
+    .progress-bar > div { height: 100%; width: 0%; background: var(--accent); transition: width .15s ease; }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast"></div>
+
+  <header>
+    <div class="brand">
+      <h1>ALEIX CINEMA</h1>
+      <small id="hdrSub">NK-TV350009 · Conectando…</small>
+    </div>
+    <div class="pill"><span id="connDot" class="dot"></span><span id="hdrPill">-- °C · -- MB</span></div>
+  </header>
+
+  <nav class="bottom-nav">
+    <button class="active" data-tab="remote"><span class="ico">🎮</span>Mando</button>
+    <button data-tab="apps"><span class="ico">🎬</span>Apps</button>
+    <button data-tab="image"><span class="ico">🎨</span>Imagen</button>
+    <button data-tab="system"><span class="ico">⚙️</span>Sistema</button>
+  </nav>
+
+  <!-- TAB 1: MANDO -->
+  <section id="tab-remote" class="tab-panel active">
+    <div class="grid-2">
+      <div class="card">
+        <h2>Navegación <span style="font-weight:400;text-transform:none">Flechas / Enter en portátil</span></h2>
+        <div class="dpad">
+          <div class="spacer"></div>
+          <button onclick="sendKey(19)">▲</button>
+          <div class="spacer"></div>
+          <button onclick="sendKey(21)">◀</button>
+          <button class="ok" onclick="sendKey(23)">OK</button>
+          <button onclick="sendKey(22)">▶</button>
+          <div class="spacer"></div>
+          <button onclick="sendKey(20)">▼</button>
+          <div class="spacer"></div>
+        </div>
+        <div class="row" style="margin-bottom:10px">
+          <button onclick="sendKey(4)">↩ Atrás</button>
+          <button onclick="sendKey(3)">⌂ Inicio</button>
+          <button onclick="sendKey(82)">☰ Menú</button>
+        </div>
+        <div class="row" style="margin-bottom:10px">
+          <button onclick="sendKey(25)">🔉 Vol −</button>
+          <button onclick="sendKey(164)">🔇 Mute</button>
+          <button onclick="sendKey(24)">🔊 Vol +</button>
+        </div>
+        <div class="row">
+          <button onclick="sendKey(88)">⏮</button>
+          <button class="primary" onclick="sendKey(85)">⏯ Play/Pausa</button>
+          <button onclick="sendKey(87)">⏭</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <h2>Trackpad & Ratón <span id="tpCoord">1920×1080</span></h2>
+          <div id="trackpad" class="trackpad">
+            <div>Desliza para navegar · Toca para hacer clic</div>
+            <small>Ideal para Netflix y apps táctiles</small>
+          </div>
+          <div class="row" style="margin-top:10px">
+            <button onclick="api('/api/ambient',{enable:true})">🌙 Modo Ambiente</button>
+            <button onclick="api('/api/lamp',{mode:'off'}).then(()=>toast('Lámpara apagada (Modo Música)'))">🎵 Lámpara Off</button>
+            <button class="danger" onclick="api('/api/sleep')">⏻ Suspender</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Teclado Instantáneo</h2>
+          <div class="row" style="margin-bottom:8px">
+            <input id="txtInput" type="text" placeholder="Escribe búsquedas para Stremio / YouTube…" />
+          </div>
+          <div class="row">
+            <button onclick="sendTyped(false)">Escribir</button>
+            <button class="primary" onclick="sendTyped(true)">Escribir + Enter ↵</button>
+            <button onclick="sendKey(67)">⌫</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: APPS & ENVIAR -->
+  <section id="tab-apps" class="tab-panel">
+    <div class="grid-2">
+      <div class="card">
+        <h2>Portátil & iPhone</h2>
+        <div class="row" style="margin-bottom:10px">
+          <button class="primary" onclick="launchApp('com.limelight')">🖥 Jugar / Portátil (Moonlight)</button>
+        </div>
+        <div class="row">
+          <button id="btnAirplayOn" onclick="toggleAirplay(true)">📱 Activar AirPlay 2</button>
+          <button id="btnAirplayOff" onclick="toggleAirplay(false)">⏹ Parar AirPlay (0 MB)</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Enviar Enlace a la Pantalla</h2>
+        <div class="row" style="margin-bottom:8px">
+          <input id="urlInput" type="url" placeholder="https://youtube.com/watch?v=... o enlace de stream" />
+        </div>
+        <button class="primary" style="width:100%" onclick="sendUrl()">🚀 Abrir en el Proyector</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Aplicaciones Instaladas <button class="sm" onclick="loadApps()">↻</button></h2>
+      <div id="appsGrid" class="apps-grid"></div>
+    </div>
+  </section>
+
+  <!-- TAB 3: IMAGEN & PROYECTOR -->
+  <section id="tab-image" class="tab-panel">
+    <div class="grid-2">
+      <div class="card">
+        <h2>Perfiles Hardware Amlogic (3 m)</h2>
+        <div class="profile-grid">
+          <button id="pq-cinema" onclick="setProfile('cinema')">🎬 Cine (3m Oscuro)</button>
+          <button id="pq-night" onclick="setProfile('night')">🌙 Noche / Chill</button>
+          <button id="pq-vivid" onclick="setProfile('vivid')">⚡ Vivo / Gaming</button>
+          <button id="pq-neutral" onclick="setProfile('neutral')">⚖️ Neutro Fábrica</button>
+        </div>
+
+        <div class="slider-row">
+          <div class="slider-head"><span>Brillo (Negros)</span><span id="valBright">-4</span></div>
+          <input id="slBright" type="range" min="-30" max="30" value="-4" oninput="onSliderChange()" />
+        </div>
+        <div class="slider-row">
+          <div class="slider-head"><span>Contraste</span><span id="valContrast">8</span></div>
+          <input id="slContrast" type="range" min="-30" max="30" value="8" oninput="onSliderChange()" />
+        </div>
+        <div class="slider-row">
+          <div class="slider-head"><span>Saturación de Color</span><span id="valSat">1.08</span></div>
+          <input id="slSat" type="range" min="0.60" max="1.50" step="0.02" value="1.08" oninput="onSliderChange()" />
+        </div>
+
+        <div class="toggle-grid">
+          <button id="tgLc" class="active-opt" onclick="togglePqFlag('lc')">Contraste Local</button>
+          <button id="tgBlk" class="active-opt" onclick="togglePqFlag('blk')">Negros Profundos</button>
+          <button id="tgAisr" class="active-opt" onclick="togglePqFlag('aisr')">AI Super Res</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <h2>Enfoque Motorizado & Óptica <span id="focusPos">Pos --</span></h2>
+          <div class="row" style="margin-bottom:12px">
+            <button onclick="api('/api/focus',{dir:'out'}).then(loadStats)">🔍 Enfoque −</button>
+            <button onclick="api('/api/focus',{dir:'in'}).then(loadStats)">🔎 Enfoque +</button>
+          </div>
+          <h2>Keystone Digital</h2>
+          <div class="row">
+            <button id="ks-saved" class="active-opt" onclick="setKeystone('saved')">📐 Mi Ángulo (Guardado)</button>
+            <button id="ks-zero" onclick="setKeystone('zero')">⬜ Recto 0 (Máx. Nitidez)</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Lámpara & Temporizador</h2>
+          <div class="profile-grid">
+            <button id="lamp-standard" onclick="setLamp('standard')">💡 Estándar</button>
+            <button id="lamp-highlight" onclick="setLamp('highlight')">☀️ Brillo Alto</button>
+            <button id="lamp-eco" onclick="setLamp('eco')">🌿 Eco Silencioso</button>
+            <button id="lamp-off" onclick="setLamp('off')">🎵 Música (Lámpara Off)</button>
+          </div>
+          <div class="row">
+            <button class="sm" onclick="setSleepTimer(15)">⏱ 15m</button>
+            <button class="sm" onclick="setSleepTimer(30)">⏱ 30m</button>
+            <button class="sm" onclick="setSleepTimer(60)">⏱ 60m</button>
+            <button class="sm" onclick="setSleepTimer(0)">✕ Cancelar</button>
+          </div>
+          <small id="sleepStatus" style="display:block;color:var(--muted);margin-top:8px"></small>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: SISTEMA & ARCHIVOS -->
+  <section id="tab-system" class="tab-panel">
+    <div class="grid-2">
+      <div class="card">
+        <h2>Telemetría en Vivo <button class="sm" onclick="loadStats()">↻</button></h2>
+        <div class="stat-grid">
+          <div class="stat-box"><div class="lbl">RAM Libre</div><div id="stRam" class="val">-- MB</div><div id="stZram" class="sub">ZRAM --</div></div>
+          <div class="stat-box"><div class="lbl">CPU & Térmica</div><div id="stTemp" class="val">-- °C</div><div id="stGov" class="sub">--</div></div>
+          <div class="stat-box"><div class="lbl">Pantalla Real</div><div id="stDisp" class="val">--</div><div id="stDpi" class="sub">-- dpi</div></div>
+          <div class="stat-box"><div class="lbl">Espacio Libre</div><div id="stDisk" class="val">-- GB</div><div id="stUsb" class="sub">Sin USB</div></div>
+        </div>
+        <div class="row">
+          <button class="primary" onclick="freeRam()">🧹 Liberar RAM</button>
+          <button class="danger" onclick="confirmReboot()">🔄 Reiniciar</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Subir APK o Vídeo desde Móvil / Portátil</h2>
+        <input id="filePick" type="file" style="width:100%;margin-bottom:10px;color:var(--muted)" />
+        <button class="primary" style="width:100%" onclick="uploadFile()">⬆️ Subir al Proyector</button>
+        <div id="upProg" class="progress-bar"><div id="upFill"></div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Descargas & USB (Instalar / Reproducir / Borrar) <button class="sm" onclick="loadFiles()">↻</button></h2>
+      <div id="filesList"><small style="color:var(--muted)">Cargando archivos…</small></div>
+    </div>
+  </section>
+
+  <script>
+    const $ = id => document.getElementById(id);
+    const pqState = { lc: true, blk: true, aisr: true };
+    let pqDebounce = null;
+    let sleepHandle = null;
+
+    function toast(msg) {
+      const t = $('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(t._tm);
+      t._tm = setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    async function api(path, body) {
+      const opts = body !== undefined
+        ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }
+        : { method: 'GET' };
+      const r = await fetch(path, opts);
+      return r.json();
+    }
+
+    // Tabs
+    document.querySelectorAll('.bottom-nav button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.bottom-nav button').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        $('tab-' + btn.dataset.tab).classList.add('active');
+        if (btn.dataset.tab === 'apps') loadApps();
+        if (btn.dataset.tab === 'system') { loadStats(); loadFiles(); }
+      });
+    });
+
+    function sendKey(code) { api('/api/key', { code }); }
+
+    function sendTyped(submit) {
+      const v = $('txtInput').value;
+      if (!v) return;
+      api('/api/text', { text: v, submit }).then(() => {
+        $('txtInput').value = '';
+        toast(submit ? 'Enviado y buscado' : 'Texto enviado');
+      });
+    }
+    $('txtInput').addEventListener('keydown', e => { if (e.key === 'Enter') sendTyped(true); });
+
+    // Laptop keyboard shortcuts
+    document.addEventListener('keydown', e => {
+      if (['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+      const map = { ArrowUp: 19, ArrowDown: 20, ArrowLeft: 21, ArrowRight: 22, Enter: 23, Escape: 4, Backspace: 4 };
+      if (map[e.key]) { e.preventDefault(); sendKey(map[e.key]); }
+    });
+
+    // Trackpad (tap = click mapped to 1920x1080, drag = swipe scroll/move)
+    const tp = $('trackpad');
+    let tpStart = null;
+    tp.addEventListener('pointerdown', e => {
+      tp.setPointerCapture(e.pointerId);
+      const r = tp.getBoundingClientRect();
+      tpStart = { x: e.clientX, y: e.clientY, rx: (e.clientX - r.left) / r.width, ry: (e.clientY - r.top) / r.height, t: Date.now() };
+    });
+    tp.addEventListener('pointerup', e => {
+      if (!tpStart) return;
+      const r = tp.getBoundingClientRect();
+      const dx = e.clientX - tpStart.x, dy = e.clientY - tpStart.y;
+      const x1 = Math.round(tpStart.rx * 1920), y1 = Math.round(tpStart.ry * 1080);
+      const x2 = Math.round(((e.clientX - r.left) / r.width) * 1920);
+      const y2 = Math.round(((e.clientY - r.top) / r.height) * 1080);
+      if (Math.hypot(dx, dy) < 12) {
+        api('/api/touch', { action: 'tap', x: x1, y: y1 });
+        $('tpCoord').textContent = `Tap ${x1},${y1}`;
+      } else {
+        api('/api/touch', { action: 'swipe', x1, y1, x2, y2, ms: Math.min(350, Date.now() - tpStart.t) });
+        $('tpCoord').textContent = `Swipe`;
+      }
+      tpStart = null;
+    });
+
+    function launchApp(pkg) {
+      api('/api/launch', { pkg }).then(r => toast(r.ok ? 'Abriendo app…' : 'App no instalada aún'));
+    }
+
+    function sendUrl() {
+      const url = $('urlInput').value.trim();
+      if (!url) return;
+      api('/api/open-url', { url }).then(r => {
+        toast(r.ok ? 'Enviado al proyector' : 'No se pudo abrir el enlace');
+        if (r.ok) $('urlInput').value = '';
+      });
+    }
+
+    function toggleAirplay(enable) {
+      api('/api/airplay', { enable }).then(() => {
+        toast(enable ? 'AirPlay 2 activado' : 'AirPlay 2 detenido (0 MB)');
+        setTimeout(loadStats, 800);
+      });
+    }
+
+    function setProfile(profile) {
+      api('/api/pq', { profile }).then(() => {
+        toast('Perfil aplicado: ' + profile.toUpperCase());
+        setTimeout(loadStats, 350);
+      });
+    }
+
+    function onSliderChange() {
+      $('valBright').textContent = $('slBright').value;
+      $('valContrast').textContent = $('slContrast').value;
+      $('valSat').textContent = Number($('slSat').value).toFixed(2);
+      clearTimeout(pqDebounce);
+      pqDebounce = setTimeout(pushCustomPq, 120);
+    }
+
+    function togglePqFlag(flag) {
+      pqState[flag] = !pqState[flag];
+      syncPqButtons();
+      pushCustomPq();
+    }
+
+    function syncPqButtons() {
+      $('tgLc').classList.toggle('active-opt', pqState.lc);
+      $('tgBlk').classList.toggle('active-opt', pqState.blk);
+      $('tgAisr').classList.toggle('active-opt', pqState.aisr);
+    }
+
+    function pushCustomPq() {
+      api('/api/pq', {
+        brightness: parseInt($('slBright').value, 10),
+        contrast: parseInt($('slContrast').value, 10),
+        saturation: parseFloat($('slSat').value),
+        lc: pqState.lc, blk: pqState.blk, aisr: pqState.aisr
+      });
+    }
+
+    function setLamp(mode) {
+      api('/api/lamp', { mode }).then(() => {
+        toast('Modo lámpara: ' + mode);
+        setTimeout(loadStats, 300);
+      });
+    }
+
+    function setKeystone(mode) {
+      api('/api/keystone', { mode }).then(() => {
+        toast(mode === 'zero' ? 'Keystone a 0 (máxima nitidez)' : 'Keystone restaurado a tu ángulo');
+        setTimeout(loadStats, 300);
+      });
+    }
+
+    function setSleepTimer(mins) {
+      clearTimeout(sleepHandle);
+      if (!mins) { $('sleepStatus').textContent = ''; toast('Temporizador cancelado'); return; }
+      const end = new Date(Date.now() + mins * 60000);
+      $('sleepStatus').textContent = `Suspensión programada a las ${end.toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' })}`;
+      toast(`Se suspenderá en ${mins} min`);
+      sleepHandle = setTimeout(() => api('/api/sleep'), mins * 60000);
+    }
+
+    function freeRam() {
+      api('/api/freeram', {}).then(() => {
+        toast('Memoria liberada');
+        setTimeout(loadStats, 700);
+      });
+    }
+
+    function confirmReboot() {
+      if (confirm('¿Reiniciar el proyector Aleix Cinema?')) {
+        api('/api/reboot', {}).then(() => toast('Reiniciando proyector…'));
+      }
+    }
+
+    async function loadApps() {
+      try {
+        const d = await api('/api/apps');
+        const g = $('appsGrid');
+        g.innerHTML = '';
+        (d.apps || []).forEach(a => {
+          const b = document.createElement('button');
+          b.className = 'app-btn';
+          b.innerHTML = `<strong>${esc(a.name)}</strong><span>${esc(a.pkg)}</span>`;
+          b.onclick = () => launchApp(a.pkg);
+          g.appendChild(b);
+        });
+      } catch (e) {}
+    }
+
+    async function loadFiles() {
+      try {
+        const d = await api('/api/files');
+        const box = $('filesList');
+        const files = d.files || [];
+        if (!files.length) { box.innerHTML = '<small style="color:var(--muted)">Sin archivos en Descargas ni USB.</small>'; return; }
+        box.innerHTML = '';
+        files.forEach(f => {
+          const row = document.createElement('div');
+          row.className = 'file-item';
+          const sz = f.size > 1048576 ? (f.size / 1048576).toFixed(1) + ' MB' : Math.round(f.size / 1024) + ' KB';
+          row.innerHTML = `<div class="file-meta"><div class="fn">${esc(f.name)}</div><div class="fs">${esc(f.location)} · ${sz}</div></div><div class="file-acts"></div>`;
+          const acts = row.querySelector('.file-acts');
+          if (f.isApk) {
+            const b = document.createElement('button'); b.className = 'sm primary'; b.textContent = 'Instalar';
+            b.onclick = () => api('/api/file-action', { action: 'install', path: f.path }).then(() => toast('Instalando APK…'));
+            acts.appendChild(b);
+          } else if (f.isMedia) {
+            const b = document.createElement('button'); b.className = 'sm primary'; b.textContent = 'Ver';
+            b.onclick = () => api('/api/file-action', { action: 'play', path: f.path }).then(() => toast('Reproduciendo…'));
+            acts.appendChild(b);
+          }
+          const del = document.createElement('button'); del.className = 'sm danger'; del.textContent = 'Borrar';
+          del.onclick = () => {
+            if (!confirm('¿Borrar ' + f.name + '?')) return;
+            api('/api/file-action', { action: 'delete', path: f.path }).then(() => { toast('Archivo borrado'); loadFiles(); loadStats(); });
+          };
+          acts.appendChild(del);
+          box.appendChild(row);
+        });
+      } catch (e) {}
+    }
+
+    function uploadFile() {
+      const f = $('filePick').files[0];
+      if (!f) { toast('Selecciona un archivo primero'); return; }
+      const xhr = new XMLHttpRequest();
+      $('upProg').style.display = 'block';
+      $('upFill').style.width = '0%';
+      xhr.open('POST', '/api/upload?name=' + encodeURIComponent(f.name));
+      xhr.upload.onprogress = e => {
+        if (e.lengthComputable) $('upFill').style.width = Math.round((e.loaded / e.total) * 100) + '%';
+      };
+      xhr.onload = () => {
+        $('upProg').style.display = 'none';
+        $('filePick').value = '';
+        toast('Subido: ' + f.name);
+        loadFiles();
+        loadStats();
+      };
+      xhr.onerror = () => { $('upProg').style.display = 'none'; toast('Error al subir'); };
+      xhr.send(f);
+    }
+
+    async function loadStats() {
+      try {
+        const s = await api('/api/stats');
+        $('connDot').classList.remove('offline');
+        $('hdrSub').textContent = `${s.model} · ${s.ip}:8080`;
+        $('hdrPill').textContent = `${s.cpuTempC}°C · ${s.ramFreeMb} MB libres`;
+        $('stRam').textContent = `${s.ramFreeMb} / ${s.ramTotalMb} MB`;
+        $('stZram').textContent = `ZRAM zstd: ${s.zramUsedMb} / ${s.zramTotalMb} MB`;
+        $('stTemp').textContent = `${s.cpuTempC} °C`;
+        $('stGov').textContent = `CPU: ${s.cpuGov || 'schedutil'}`;
+        $('stDisp').textContent = `${s.width}×${s.height}`;
+        $('stDpi').textContent = `${s.dpi} dpi (3m)`;
+        $('stDisk').textContent = `${(s.storageFreeMb / 1024).toFixed(2)} GB`;
+        $('stUsb').textContent = (s.usb && s.usb.length) ? s.usb.map(u => `USB: ${(u.freeMb/1024).toFixed(1)} GB`).join(' · ') : 'Sin USB conectado';
+        $('focusPos').textContent = `Motor: ${s.focusPos}`;
+
+        if (s.pq) {
+          ['cinema','night','vivid','neutral'].forEach(p => $('pq-' + p).classList.toggle('active-opt', s.pq.profile === p));
+          $('slBright').value = s.pq.brightness; $('valBright').textContent = s.pq.brightness;
+          $('slContrast').value = s.pq.contrast; $('valContrast').textContent = s.pq.contrast;
+          $('slSat').value = s.pq.saturation; $('valSat').textContent = Number(s.pq.saturation).toFixed(2);
+          pqState.lc = !!s.pq.lc; pqState.blk = !!s.pq.blk; pqState.aisr = !!s.pq.aisr;
+          syncPqButtons();
+        }
+        ['standard','highlight','eco','off'].forEach(m => $('lamp-' + m).classList.toggle('active-opt', s.lampMode === m));
+        $('ks-saved').classList.toggle('active-opt', s.keystoneMode !== 'zero');
+        $('ks-zero').classList.toggle('active-opt', s.keystoneMode === 'zero');
+        $('btnAirplayOn').classList.toggle('active-opt', !!s.airplayRunning);
+      } catch (e) {
+        $('connDot').classList.add('offline');
+        $('hdrPill').textContent = 'Desconectado';
+      }
+    }
+
+    function esc(s) {
+      return String(s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    loadStats();
+    loadApps();
+    setInterval(loadStats, 4000);
+  </script>
+</body>
+</html>
