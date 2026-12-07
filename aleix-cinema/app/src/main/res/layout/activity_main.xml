@@ -136,7 +136,7 @@
                 android:layout_height="wrap_content"
                 android:textColor="#FFF4F4F5"
                 android:textSize="44sp"
-                android:fontFamily="@font/geist_light"
+                android:fontFamily="@font/syne_semibold"
                 android:letterSpacing="-0.03"
                 android:includeFontPadding="false"
                 android:singleLine="true" />
@@ -150,8 +150,8 @@
                 android:singleLine="true"
                 android:textColor="#FF71717A"
                 android:textSize="10.5sp"
-                android:fontFamily="@font/geist_mono_regular"
-                android:letterSpacing="0.16"
+                android:fontFamily="@font/ibm_plex_mono_regular"
+                android:letterSpacing="0.14"
                 android:textAllCaps="true"
                 android:visibility="visible" />
 
@@ -172,7 +172,7 @@
             android:layout_alignParentEnd="true"
             android:layout_alignBottom="@id/heroLeft"
             android:layout_marginBottom="4dp"
-            android:fontFamily="@font/geist_mono_regular"
+            android:fontFamily="@font/ibm_plex_mono_regular"
             android:textSize="12.5sp"
             android:letterSpacing="0.14"
             android:textColor="#FF52525B"
@@ -236,8 +236,8 @@
                             android:text="MONOLITH CINEMA"
                             android:textColor="#FFF4F4F5"
                             android:textSize="11sp"
-                            android:fontFamily="@font/geist_mono_medium"
-                            android:letterSpacing="0.24"
+                            android:fontFamily="@font/ibm_plex_mono_medium"
+                            android:letterSpacing="0.22"
                             android:singleLine="true" />
 
                         <View
@@ -256,8 +256,8 @@
                             android:ellipsize="end"
                             android:textColor="#FF8E8E98"
                             android:textSize="12sp"
-                            android:fontFamily="@font/geist_regular"
-                            android:letterSpacing="0.02"
+                            android:fontFamily="@font/syne_regular"
+                            android:letterSpacing="0.01"
                             android:textAllCaps="false" />
                     </LinearLayout>
 
@@ -327,8 +327,8 @@
                         android:format12Hour="h:mm"
                         android:format24Hour="HH:mm"
                         android:textColor="#FFF4F4F5"
-                        android:textSize="62sp"
-                        android:fontFamily="@font/geist_light"
+                        android:textSize="58sp"
+                        android:fontFamily="@font/syne_medium"
                         android:letterSpacing="-0.03"
                         android:fontFeatureSettings="tnum"
                         android:includeFontPadding="false" />
@@ -394,7 +394,7 @@
                             android:format24Hour="@string/date_format_home"
                             android:textColor="#FFA1A1AA"
                             android:textSize="12sp"
-                            android:fontFamily="@font/geist_mono_regular"
+                            android:fontFamily="@font/ibm_plex_mono_regular"
                             android:letterSpacing="0.14"
                             android:textAllCaps="true" />
 
@@ -432,7 +432,7 @@
                 android:ellipsize="end"
                 android:textColor="#FF71717A"
                 android:textSize="11.5sp"
-                android:fontFamily="@font/geist_mono_regular"
+                android:fontFamily="@font/ibm_plex_mono_regular"
                 android:letterSpacing="0.10"
                 android:focusable="false"
                 android:visibility="gone" />
