@@ -4,10 +4,10 @@
 
 **A zero-bloat, architectural 1080p home-cinema OS and companion web remote engineered for budget 1 GB RAM Amlogic T950S (`txhd2`) Android 13 projectors.**
 
-[![Android 13](https://img.shields.io/badge/Android-13%20(Amlogic%20T950S)-09090B?style=flat-square&labelColor=131317&color=F4F4F5)](https://github.com)
-[![True 1080p](https://img.shields.io/badge/Panel-True%201920%C3%971080%20%40%20320dpi-09090B?style=flat-square&labelColor=131317&color=E5484D)](https://github.com)
-[![RAM](https://img.shields.io/badge/Launcher%20PSS-33.5%20MB-09090B?style=flat-square&labelColor=131317&color=F4F4F5)](https://github.com)
-[![License](https://img.shields.io/badge/Fork%20Base-cleanyourtv-09090B?style=flat-square&labelColor=131317&color=71717A)](https://github.com/Gathin23/cleanyourtv)
+[![Build & Verify](https://github.com/aleixbertranandreu/monolith-cinema-os/actions/workflows/android-build.yml/badge.svg)](https://github.com/aleixbertranandreu/monolith-cinema-os/actions/workflows/android-build.yml)
+[![Android 13](https://img.shields.io/badge/Android-13%20(Amlogic%20T950S)-09090B?style=flat-square&labelColor=131317&color=F4F4F5)](docs/HARDWARE.md)
+[![True 1080p](https://img.shields.io/badge/Panel-True%201920%C3%971080%20%40%20320dpi-09090B?style=flat-square&labelColor=131317&color=E5484D)](docs/HARDWARE.md)
+[![License: MIT](https://img.shields.io/badge/License-MIT-09090B?style=flat-square&labelColor=131317&color=71717A)](LICENSE)
 
 <br/>
 
@@ -115,9 +115,10 @@ adb -s <PROJECTOR_IP:ADB_PORT> install -r -g app/build/outputs/apk/release/app-r
 open http://Android-2.local:8080
 ```
 
-- **Windows PC Companion (Gaming + 21 GB+ Stremio Server):** run [`scripts/windows_cinema_setup.ps1`](scripts/windows_cinema_setup.ps1) in an elevated PowerShell prompt to install Sunshine + Stremio Service + private LAN firewall rules automatically.
+- **Hardware Deep Dive:** see [`docs/HARDWARE.md`](docs/HARDWARE.md) for verified `sysfs` nodes, `pq_default.ini` flags, and Amlogic T950S reverse-engineering notes.
+- **Windows PC Companion (Gaming + Remote Stremio Server):** run [`scripts/windows_cinema_setup.ps1`](scripts/windows_cinema_setup.ps1) in an elevated PowerShell prompt to install Sunshine + Stremio Service + private LAN firewall rules automatically.
 - **Dedicated Spare Android Remote:** run [`scripts/setup_android_remote.sh`](scripts/setup_android_remote.sh) to turn any old Android phone into a fullscreen kiosk controller.
-- **AI Agent Contributors:** see [`AGENTS.md`](AGENTS.md) for architecture rules, hardware guardrails, and build/verification commands.
+- **Contributing & AI Agents:** see [`CONTRIBUTING.md`](CONTRIBUTING.md) and [`AGENTS.md`](AGENTS.md) for architecture guardrails, design rules, and build/verification commands.
 
 ---
 
