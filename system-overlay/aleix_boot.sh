@@ -33,20 +33,32 @@ device_config put activity_manager max_cached_processes 6 2>/dev/null || true
 # 3b. Enforce crisp Android TV 960x540dp proportion (213 dpi tvdpi) on 1920x1080 hardware framebuffer
 wm density 213 2>/dev/null || true
 
-# 4. World-writable hardware PQ nodes & config for live Aleix Cinema Picture Studio
+# 4. World-writable hardware PQ nodes, bridge auth token & config for live Aleix Cinema Picture Studio
 chmod 0755 /data/local/tmp 2>/dev/null || true
+mkdir -p /data/local/tmp/aleix_bridge
+if [ ! -f /data/local/tmp/aleix_bridge/token ]; then
+  cat /proc/sys/kernel/random/uuid > /data/local/tmp/aleix_bridge/token
+fi
+UID_NUM=$(dumpsys package com.gathin.tvhome 2>/dev/null | grep -m1 "userId=" | sed 's/.*userId=\([0-9]*\).*/\1/')
+if [ -n "$UID_NUM" ]; then
+  chown "$UID_NUM:$UID_NUM" /data/local/tmp/aleix_bridge /data/local/tmp/aleix_bridge/token 2>/dev/null || true
+  chmod 0700 /data/local/tmp/aleix_bridge 2>/dev/null || true
+  chmod 0600 /data/local/tmp/aleix_bridge/token 2>/dev/null || true
+fi
 chmod 0666 /sys/class/amvecm/brightness /sys/class/amvecm/contrast /sys/class/amvecm/saturation_hue \
   /sys/class/amvecm/lc /sys/class/amvecm/pq_user_set /sys/class/amvecm/pc_mode \
   /sys/class/amvecm/hdr_tmo /sys/class/video/aisr_en 2>/dev/null || true
+# Ensure backlight is ON on boot (active-low 0 = ON)
+echo 0 > /sys/class/jixin-misc/lcd_bl_en 2>/dev/null || true
 
 # 5. Apply saved Aleix PQ profile (defaults to Cinema 3m calibrated profile)
 PQ_CONF=/data/local/tmp/aleix_pq.conf
 if [ ! -f "$PQ_CONF" ]; then
   cat << 'EOF' > "$PQ_CONF"
 PROFILE=cinema
-BRIGHTNESS=-4
-CONTRAST=8
-SATURATION=1.08
+BRIGHTNESS=-6
+CONTRAST=14
+SATURATION=1.12
 LC=1
 BLK_EXT=1
 AISR=1

@@ -49,10 +49,11 @@ $ADB shell "cmd package set-home-activity com.jixin.launcher5/.MainActivity" || 
 echo "=== Restoring original keystone & removing /vendor overlay customizations ==="
 $ADB shell 'su 0 setprop persist.vendor.hwc.keystone "56.17901,31.60074,1863.8209,31.60074,1849.4208,1048.3993,70.57902,1048.3993"'
 $ADB shell 'su 0 sh -c "
-rm -f /vendor/bin/aleix_boot.sh /vendor/bin/aleix_bridge.sh /vendor/etc/init/aleix_cinema.rc /data/local/tmp/aleix_pq.conf
+rm -f /vendor/bin/aleix_boot.sh /vendor/bin/aleix_bridge.sh /vendor/bin/aleix_cmd.sh /vendor/etc/init/aleix_cinema.rc /data/local/tmp/aleix_pq.conf
 sed -i \"s/^ro\\.surface_flinger\\.max_graphics_width=1920/ro.surface_flinger.max_graphics_width=1280/\" /vendor/build.prop 2>/dev/null || true
 sed -i \"s/^ro\\.surface_flinger\\.max_graphics_height=1080/ro.surface_flinger.max_graphics_height=720/\" /vendor/build.prop 2>/dev/null || true
-sed -i \"s/^ro\\.sf\\.lcd_density=320/ro.sf.lcd_density=240/\" /vendor/build.prop 2>/dev/null || true
+sed -i \"s/^ro\\.sf\\.lcd_density=.*/ro.sf.lcd_density=240/\" /vendor/build.prop 2>/dev/null || true
+sed -i \"s/TV meson8 1080p/TV meson8 720p/\" /vendor/etc/mesondisplay.cfg 2>/dev/null || true
 "'
 
 echo "Stock state restored. Reboot the projector to finish restoring stock 720p."

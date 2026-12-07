@@ -1,4 +1,4 @@
-# Aleix Cinema OS — Persistent boot tuning & root command bridge
+# Aleix Cinema OS — Persistent boot tuning & non-blocking localhost TCP root bridge
 service aleix_boot /vendor/bin/sh /vendor/bin/aleix_boot.sh
     class late_start
     user root
@@ -7,7 +7,7 @@ service aleix_boot /vendor/bin/sh /vendor/bin/aleix_boot.sh
     disabled
     seclabel u:r:recovery:s0
 
-service aleix_bridge /vendor/bin/sh /vendor/bin/aleix_bridge.sh
+service aleix_bridge /system/bin/toybox nc -4 -s 127.0.0.1 -p 8089 -L /vendor/bin/aleix_cmd.sh
     class late_start
     user root
     group root

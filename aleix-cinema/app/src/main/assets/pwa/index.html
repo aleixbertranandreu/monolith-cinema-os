@@ -316,9 +316,16 @@
       <div>
         <div class="card">
           <h2>Enfoque Motorizado & Óptica <span id="focusPos">Pos --</span></h2>
+          <div class="row" style="margin-bottom:8px">
+            <button onclick="api('/api/focus',{dir:'fast_out'}).then(()=>setTimeout(loadStats,550))">⏪ Enfoque −−</button>
+            <button onclick="api('/api/focus',{dir:'out'}).then(()=>setTimeout(loadStats,250))">🔍 Fino −</button>
+            <button onclick="api('/api/focus',{dir:'in'}).then(()=>setTimeout(loadStats,250))">🔎 Fino +</button>
+            <button onclick="api('/api/focus',{dir:'fast_in'}).then(()=>setTimeout(loadStats,550))">⏩ Enfoque ++</button>
+          </div>
           <div class="row" style="margin-bottom:12px">
-            <button onclick="api('/api/focus',{dir:'out'}).then(loadStats)">🔍 Enfoque −</button>
-            <button onclick="api('/api/focus',{dir:'in'}).then(loadStats)">🔎 Enfoque +</button>
+            <button class="sm" onclick="launchApp('proj_focus')">🎯 Enfoque Nativo</button>
+            <button class="sm" onclick="launchApp('proj_brightness')">☀️ Panel Brillo/Imagen</button>
+            <button class="sm" onclick="launchApp('proj_zoom')">📐 Zoom / Escala</button>
           </div>
           <h2>Keystone Digital</h2>
           <div class="row">
@@ -329,11 +336,9 @@
 
         <div class="card">
           <h2>Lámpara & Temporizador</h2>
-          <div class="profile-grid">
-            <button id="lamp-standard" onclick="setLamp('standard')">💡 Estándar</button>
-            <button id="lamp-highlight" onclick="setLamp('highlight')">☀️ Brillo Alto</button>
-            <button id="lamp-eco" onclick="setLamp('eco')">🌿 Eco Silencioso</button>
-            <button id="lamp-off" onclick="setLamp('off')">🎵 Música (Lámpara Off)</button>
+          <div class="row" style="margin-bottom:10px">
+            <button id="lamp-standard" class="active-opt" onclick="setLamp('on')">💡 Lámpara Encendida</button>
+            <button id="lamp-off" onclick="setLamp('off')">🎵 Modo Música (Lámpara Off)</button>
           </div>
           <div class="row">
             <button class="sm" onclick="setSleepTimer(15)">⏱ 15m</button>
@@ -642,7 +647,7 @@
           pqState.lc = !!s.pq.lc; pqState.blk = !!s.pq.blk; pqState.aisr = !!s.pq.aisr;
           syncPqButtons();
         }
-        ['standard','highlight','eco','off'].forEach(m => $('lamp-' + m).classList.toggle('active-opt', s.lampMode === m));
+        ['standard','off'].forEach(m => { const el = $('lamp-' + m); if (el) el.classList.toggle('active-opt', s.lampMode === m || (m === 'standard' && s.lampMode !== 'off')); });
         $('ks-saved').classList.toggle('active-opt', s.keystoneMode !== 'zero');
         $('ks-zero').classList.toggle('active-opt', s.keystoneMode === 'zero');
         $('btnAirplayOn').classList.toggle('active-opt', !!s.airplayRunning);

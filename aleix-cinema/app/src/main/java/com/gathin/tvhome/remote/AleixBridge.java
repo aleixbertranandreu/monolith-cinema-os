@@ -25,7 +25,9 @@ import java.io.FileReader;
 import java.io.OutputStream;
 import java.net.Inet4Address;
 import java.net.InetAddress;
+import java.net.InetSocketAddress;
 import java.net.NetworkInterface;
+import java.net.Socket;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -45,9 +47,10 @@ import java.util.concurrent.Executors;
  * Hardware, system, storage, and input bridge for Aleix Cinema OS (NK-TV350009 / Amlogic T950S).
  */
 public final class AleixBridge {
-    private static final String FIFO_PATH = "/data/local/tmp/aleix_bridge/cmd.in";
+    private static final String TOKEN_PATH = "/data/local/tmp/aleix_bridge/token";
     private static final String PQ_CONF_PATH = "/data/local/tmp/aleix_pq.conf";
-    private static final ExecutorService CMD_EXEC = Executors.newSingleThreadExecutor();
+    private static final int BRIDGE_PORT = 8089;
+    private static final ExecutorService CMD_EXEC = Executors.newFixedThreadPool(2);
 
     private static final List<String> PRIORITY_APPS = Arrays.asList(
             "com.stremio.one",
@@ -71,11 +74,15 @@ public final class AleixBridge {
     public static void sendCommand(final String line) {
         if (line == null || line.trim().isEmpty()) return;
         CMD_EXEC.execute(() -> {
-            File fifo = new File(FIFO_PATH);
-            if (!fifo.exists()) return;
-            try (OutputStream out = new FileOutputStream(fifo)) {
-                out.write((line + "\n").getBytes(StandardCharsets.UTF_8));
+            String token = readFirstLine(TOKEN_PATH);
+            if (token.isEmpty()) return;
+            try (Socket s = new Socket()) {
+                s.connect(new InetSocketAddress("127.0.0.1", BRIDGE_PORT), 500);
+                s.setSoTimeout(1500);
+                OutputStream out = s.getOutputStream();
+                out.write((token + " " + line + "\n").getBytes(StandardCharsets.UTF_8));
                 out.flush();
+                try { s.getInputStream().read(); } catch (Exception ignored) {}
             } catch (Exception ignored) {
             }
         });
@@ -124,23 +131,19 @@ public final class AleixBridge {
         if (profile == null) return;
         switch (profile) {
             case "cinema":
-                applyPqDirect("cinema", -4, 8, 1.08, true, true, true);
-                setLampMode("standard");
+                applyPqDirect("cinema", -6, 14, 1.12, true, true, true);
                 sendCommand("pq_profile cinema");
                 break;
             case "night":
-                applyPqDirect("night", -12, 4, 0.96, true, true, true);
-                setLampMode("eco");
+                applyPqDirect("night", -14, 6, 0.96, true, true, true);
                 sendCommand("pq_profile night");
                 break;
             case "vivid":
-                applyPqDirect("vivid", 4, 14, 1.18, true, true, true);
-                setLampMode("highlight");
+                applyPqDirect("vivid", 2, 20, 1.22, true, true, true);
                 sendCommand("pq_profile vivid");
                 break;
             case "neutral":
                 applyPqDirect("neutral", 0, 0, 1.00, false, false, false);
-                setLampMode("standard");
                 sendCommand("pq_profile neutral");
                 break;
         }
@@ -170,48 +173,50 @@ public final class AleixBridge {
 
     public static void setLampMode(String mode) {
         if (mode == null) return;
+        // NOTE: On NK-TV350009 (jixin-misc), lcd_bl_en is active-low: 0 = backlight ON, 1 = backlight OFF!
         switch (mode) {
             case "standard":
                 currentLampMode = "standard";
                 writeSysfs("/sys/class/jixin-misc/music_mode", "0");
+                writeSysfs("/sys/class/jixin-misc/lcd_bl_en", "0");
                 writeSysfs("/sys/class/jixin-misc/standard_mode", "1");
-                writeSysfs("/sys/class/jixin-misc/lcd_bl_en", "1");
                 sendCommand("lamp standard");
                 break;
             case "highlight":
                 currentLampMode = "highlight";
                 writeSysfs("/sys/class/jixin-misc/music_mode", "0");
+                writeSysfs("/sys/class/jixin-misc/lcd_bl_en", "0");
                 writeSysfs("/sys/class/jixin-misc/highlight_mode", "1");
-                writeSysfs("/sys/class/jixin-misc/lcd_bl_en", "1");
                 sendCommand("lamp highlight");
                 break;
             case "eco":
                 currentLampMode = "eco";
                 writeSysfs("/sys/class/jixin-misc/music_mode", "0");
+                writeSysfs("/sys/class/jixin-misc/lcd_bl_en", "0");
                 writeSysfs("/sys/class/jixin-misc/energy_saving_mode", "1");
-                writeSysfs("/sys/class/jixin-misc/lcd_bl_en", "1");
                 sendCommand("lamp eco");
                 break;
             case "off":
                 currentLampMode = "off";
-                writeSysfs("/sys/class/jixin-misc/music_mode", "1");
-                writeSysfs("/sys/class/jixin-misc/lcd_bl_en", "0");
+                writeSysfs("/sys/class/jixin-misc/lcd_bl_en", "1");
                 sendCommand("lamp off");
                 break;
             case "on":
                 currentLampMode = "standard";
                 writeSysfs("/sys/class/jixin-misc/music_mode", "0");
-                writeSysfs("/sys/class/jixin-misc/lcd_bl_en", "1");
+                writeSysfs("/sys/class/jixin-misc/lcd_bl_en", "0");
                 sendCommand("lamp on");
                 break;
         }
     }
 
     public static void adjustFocus(final String dir) {
-        if ("in".equals(dir) || "out".equals(dir)) {
+        if ("in".equals(dir) || "out".equals(dir) || "fast_in".equals(dir) || "fast_out".equals(dir)) {
+            final boolean forward = dir.endsWith("in");
+            final int ms = dir.startsWith("fast_") ? 450 : 150;
             CMD_EXEC.execute(() -> {
-                writeSysfs("/sys/class/jixin-motor/" + ("in".equals(dir) ? "len_goforward" : "len_goback"), "1");
-                try { Thread.sleep(180); } catch (InterruptedException ignored) {}
+                writeSysfs("/sys/class/jixin-motor/" + (forward ? "len_goforward" : "len_goback"), "1");
+                try { Thread.sleep(ms); } catch (InterruptedException ignored) {}
                 writeSysfs("/sys/class/jixin-motor/motor_stop", "1");
             });
         } else if ("stop".equals(dir)) {
@@ -258,6 +263,24 @@ public final class AleixBridge {
         }
         if ("dev_settings".equals(pkg)) {
             Intent i = new Intent(android.provider.Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS);
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            try { ctx.startActivity(i); return true; } catch (Exception ignored) {}
+        }
+        if ("proj_focus".equals(pkg)) {
+            Intent i = new Intent().setComponent(new android.content.ComponentName(
+                    "com.jixin.settings5", "com.jixin.settings5.FocusSettingsActivity"));
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            try { ctx.startActivity(i); return true; } catch (Exception ignored) {}
+        }
+        if ("proj_brightness".equals(pkg)) {
+            Intent i = new Intent().setComponent(new android.content.ComponentName(
+                    "com.jixin.settings5", "com.jixin.settings5.BrightnessControlActivity"));
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            try { ctx.startActivity(i); return true; } catch (Exception ignored) {}
+        }
+        if ("proj_zoom".equals(pkg)) {
+            Intent i = new Intent().setComponent(new android.content.ComponentName(
+                    "com.jixin.settings5", "com.jixin.settings5.AspectRatioCaleActivity"));
             i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             try { ctx.startActivity(i); return true; } catch (Exception ignored) {}
         }
