@@ -53,21 +53,21 @@ Budget Chinese Android 13 projectors (like the **NK-TV350009** built on the **Am
   <tr>
     <td width="50%" align="center">
       <img src="docs/assets/launcher-leica.png" alt="Leica Noir 1080p Launcher" />
-      <br/><sub><b>Leica Noir</b> — Matte obsidian, Geist + Geist Mono, Double-Bezel monoliths</sub>
+      <br/><sub><b>Leica Noir</b> — Top-axis monospace controls, Geist + Geist Mono, Double-Bezel monoliths</sub>
     </td>
     <td width="50%" align="center">
-      <img src="docs/assets/launcher-sand.png" alt="Carbon and Sand 1080p Launcher" />
-      <br/><sub><b>Carbon & Sand</b> — Instant live theme switching (0 MB bitmap cost)</sub>
+      <img src="docs/assets/launcher-sage.png" alt="Studio Sage 1080p Launcher" />
+      <br/><sub><b>Studio Sage (Row 2 Focus)</b> — Seamless <code>01 / 10</code> focal stage across all destinations</sub>
     </td>
   </tr>
   <tr>
-    <td width="64%" align="center">
-      <img src="docs/assets/pwa-desktop.png" alt="Companion PWA Desktop Remote" />
-      <br/><sub><b>Companion PWA (Desktop / Laptop)</b> — Embedded `:8080` server, Fluid Island nav, keyboard shortcuts</sub>
+    <td width="50%" align="center">
+      <img src="docs/assets/pwa-ecosystem.png" alt="Companion PWA Desktop and iPhone Remote" />
+      <br/><sub><b>Multi-Platform Companion PWA</b> — Always-on <code>:8080</code> remote for desktop, laptop &amp; iPhone</sub>
     </td>
-    <td width="36%" align="center">
-      <img src="docs/assets/pwa-mobile.png" alt="Companion PWA iPhone Remote" />
-      <br/><sub><b>iPhone / Mobile PWA</b> — Tactile hardware D-Pad, trackpad, live PQ & keystone</sub>
+    <td width="50%" align="center">
+      <img src="docs/assets/pwa-calibration.png" alt="Hardware PQ Calibration and Studio Palettes" />
+      <br/><sub><b>Live Hardware Calibration</b> — <code>amvecm</code> PQ sliders, motorized focus, 4-corner keystone &amp; 5 studio palettes</sub>
     </td>
   </tr>
 </table>
