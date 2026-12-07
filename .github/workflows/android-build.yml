@@ -1,0 +1,43 @@
+name: Build & Verify
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  shell-check:
+    name: Validate Overlay & Operational Scripts
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check POSIX shell syntax
+        run: |
+          sh -n system-overlay/aleix_boot.sh
+          sh -n system-overlay/aleix_cmd.sh
+          bash -n scripts/debloat.sh
+          bash -n scripts/restore.sh
+          bash -n scripts/tune_projector.sh
+          bash -n scripts/setup_android_remote.sh
+
+  android-build:
+    name: Build Release APK (API 34)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Setup Gradle cache
+        uses: gradle/actions/setup-gradle@v4
+      - name: Assemble Release APK
+        working-directory: aleix-cinema
+        run: ./gradlew assembleRelease --no-daemon
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: monolith-cinema-os-release
+          path: aleix-cinema/app/build/outputs/apk/release/app-release.apk
