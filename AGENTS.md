@@ -14,7 +14,7 @@ This repository transforms a budget **Amlogic T950S (`txhd2`) Android 13 LCD pro
   - `app/src/main/java/com/gathin/tvhome/remote/AleixRemoteServer.java` — Zero-dependency embedded HTTP + mDNS (`AleixCinema`) server on `:8080`, streaming binary uploads (<20 KB RAM).
   - `app/src/main/java/com/gathin/tvhome/remote/AleixBridge.java` — Hardware/sysfs/ADB-free IPC bridge to localhost root daemon (`127.0.0.1:8089`).
   - `app/src/main/java/com/gathin/tvhome/remote/AleixStudioTheme.java` — 5 zero-RAM GPU studio palettes (`leica`, `platinum`, `sage`, `sand`, `monochrome`), `RGB_565` custom wallpaper processor (<=1 MB RAM), PC/Stremio TCP prober.
-  - `app/src/main/assets/pwa/` — Offline-first companion PWA (`index.html`, `manifest.json`, `icon.svg`, self-hosted `Geist` + `Geist Mono` `.woff2`).
+  - `app/src/main/assets/pwa/` — Offline-first companion PWA (`index.html`, `manifest.json`, `icon.svg`, self-hosted `Syne` + `IBM Plex Mono` `.woff2`).
 - `system-overlay/` — Non-destructive Android overlayfs boot scripts deployed to `/vendor/etc/init/` and `/vendor/bin/`:
   - `aleix_cinema.rc` — Init trigger (`sys.boot_completed=1`) starting boot tuning and the authenticated `toybox nc -L` bridge (`127.0.0.1:8089`).
   - `aleix_boot.sh` — CPU `schedutil`, 640 MB ZRAM `zstd`, true `1920x1080 @ 320 dpi`, `amvecm` hardware PQ restoration, custom keystone restore, `deviceidle whitelist`, and `AleixRemoteService` launch.
@@ -74,7 +74,7 @@ adb -s <DEVICE_IP:PORT> shell "dumpsys activity services com.gathin.tvhome | gre
 ## 4. Design System Rules
 
 Both the **1080p TV Launcher** and the **Companion PWA (`:8080`)** strictly adhere to a single **Cold Luxury / Machined Architectural** aesthetic:
-- **Typography**: Self-hosted `Geist` (Light/Regular/Medium/SemiBold) + `Geist Mono` for tabular indices (`01`–`10`), telemetry, and timestamps.
+- **Typography**: Self-hosted `Syne` (Regular/Medium/SemiBold) + `IBM Plex Mono` for tabular indices (`01`–`10`), telemetry, and timestamps.
 - **No third-party APK icons** on the TV home screen: pure Double-Bezel architectural monolith tiles with inverted Platinum focus (`#F4F4F5` core + `#09090B` ink + single accent numeral).
 - **Zero emojis** anywhere in Launcher UI, PWA markup, or JS toast messages; use monochrome `1.5px` SVG geometric primitives in the PWA.
 - **No generic AI neon blue/purple glows**: matte obsidian `#09090B` canvas + restrained studio luminance + one disciplined accent per palette (`leica`, `platinum`, `sage`, `sand`, `monochrome`).

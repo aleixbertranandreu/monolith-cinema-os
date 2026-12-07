@@ -53,7 +53,7 @@ Budget Chinese Android 13 projectors (like the **NK-TV350009** built on the **Am
   <tr>
     <td width="50%" align="center">
       <img src="docs/assets/launcher-leica.png" alt="Leica Noir 1080p Launcher" />
-      <br/><sub><b>Leica Noir</b> — Top-axis monospace controls, Geist + Geist Mono, Double-Bezel monoliths</sub>
+      <br/><sub><b>Leica Noir</b> — Top-axis monospace controls, Syne + IBM Plex Mono, Double-Bezel monoliths</sub>
     </td>
     <td width="50%" align="center">
       <img src="docs/assets/launcher-sage.png" alt="Studio Sage 1080p Launcher" />
@@ -78,7 +78,7 @@ Budget Chinese Android 13 projectors (like the **NK-TV350009** built on the **Am
 
 ```mermaid
 flowchart LR
-    Phone["iPhone / Laptop / Spare Android\n(Offline PWA · Geist + Geist Mono)"] -->|HTTP + mDNS :8080| Srv["AleixRemoteService\n(Foreground Service · oom_adj=200)"]
+    Phone["iPhone / Laptop / Spare Android\n(Offline PWA · Syne + IBM Plex Mono)"] -->|HTTP + mDNS :8080| Srv["AleixRemoteService\n(Foreground Service · oom_adj=200)"]
     Srv -->|Localhost UUID-Auth TCP :8089| Cmd["/vendor/bin/aleix_cmd.sh\n(toybox nc -L root bridge)"]
     Cmd -->|sysfs| HW["Amlogic T950S Hardware\n• amvecm PQ & SurfaceFlinger\n• jixin-motor Electronic Focus\n• jixin-misc Backlight (active-low!)\n• 4-Corner HWC Keystone"]
     Proj["Projector Apps\n(Stremio · Moonlight · Nova)"] -->|Wi-Fi 6 LAN| PC["Linux / Windows PC\n• Sunshine NVENC 1080p60\n• Stremio Server :11470 (auto-clean cache)"]
@@ -125,5 +125,5 @@ open http://Android-2.local:8080
 ## Credits & Attribution
 
 - Launcher core forked from the lightweight open-source [`Gathin23/cleanyourtv`](https://github.com/Gathin23/cleanyourtv) project.
-- Typography powered by Vercel's open-source [`Geist` & `Geist Mono`](https://github.com/vercel/geist-font).
+- Typography powered by open-source SIL OFL [`Syne`](https://github.com/google/fonts/tree/main/ofl/syne) (Bonjour Monde) & [`IBM Plex Mono`](https://github.com/IBM/plex).
 - Desktop streaming powered by [`Sunshine`](https://github.com/LizardByte/Sunshine) + [`Moonlight`](https://github.com/moonlight-stream/moonlight-android).
