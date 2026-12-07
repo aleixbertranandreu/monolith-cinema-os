@@ -250,6 +250,17 @@ public final class AleixBridge {
 
     public static boolean launchApp(Context ctx, String pkg) {
         if (pkg == null || pkg.trim().isEmpty()) return false;
+        if ("com.android.tv.settings".equals(pkg)) {
+            Intent i = new Intent().setComponent(new android.content.ComponentName(
+                    "com.android.tv.settings", "com.android.tv.settings.MainSettings"));
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            try { ctx.startActivity(i); return true; } catch (Exception ignored) {}
+        }
+        if ("dev_settings".equals(pkg)) {
+            Intent i = new Intent(android.provider.Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS);
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            try { ctx.startActivity(i); return true; } catch (Exception ignored) {}
+        }
         PackageManager pm = ctx.getPackageManager();
         Intent intent = pm.getLeanbackLaunchIntentForPackage(pkg);
         if (intent == null) intent = pm.getLaunchIntentForPackage(pkg);

@@ -17,6 +17,14 @@ final class SystemSettings {
 
     static Intent intent(Context context, String action) {
         PackageManager pm = context.getPackageManager();
+        // On NK-TV350009 (Amlogic T950S), prefer the real AOSP TV Settings over stripped vendor wrappers.
+        if (Settings.ACTION_SETTINGS.equals(action)) {
+            Intent aosp = new Intent().setComponent(AOSP_TV_SETTINGS);
+            try {
+                pm.getPackageInfo(AOSP_TV_SETTINGS.getPackageName(), 0);
+                return aosp;
+            } catch (PackageManager.NameNotFoundException ignored) {}
+        }
         Intent standard = new Intent(action);
         ResolveInfo resolved = pm.resolveActivity(standard, PackageManager.MATCH_DEFAULT_ONLY);
         // Fire OS resolves the standard actions to a CTS compliance stub that opens nothing;
@@ -24,9 +32,6 @@ final class SystemSettings {
         if (resolved != null && !resolved.activityInfo.name.contains("CTSDummy")) return standard;
         Intent vendor = vendorIntent(context);
         if (vendor != null) return vendor;
-        // Some firmware ships the AOSP TV settings app with no filter for the standard actions (HY300 Pro+
-        // projector, rk3566, Android 14): open its main screen directly. Not a vendor entry, so the Settings
-        // menu's "Native settings" row stays as it was.
         Intent aosp = new Intent().setComponent(AOSP_TV_SETTINGS);
         try {
             pm.getPackageInfo(AOSP_TV_SETTINGS.getPackageName(), 0);

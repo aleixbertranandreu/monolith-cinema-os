@@ -358,8 +358,9 @@
           <div class="stat-box"><div class="lbl">Pantalla Real</div><div id="stDisp" class="val">--</div><div id="stDpi" class="sub">-- dpi</div></div>
           <div class="stat-box"><div class="lbl">Espacio Libre</div><div id="stDisk" class="val">-- GB</div><div id="stUsb" class="sub">Sin USB</div></div>
         </div>
-        <div class="row">
+        <div class="row" style="margin-bottom:8px">
           <button class="primary" onclick="freeRam()">🧹 Liberar RAM</button>
+          <button onclick="launchApp('com.android.tv.settings')">⚙️ Ajustes TV</button>
           <button class="danger" onclick="confirmReboot()">🔄 Reiniciar</button>
         </div>
       </div>

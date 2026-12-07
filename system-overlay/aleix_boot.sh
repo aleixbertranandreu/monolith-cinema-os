@@ -1,4 +1,5 @@
 #!/system/bin/sh
+export PATH=/system/bin:/vendor/bin:/system/xbin
 # Aleix Cinema OS — Boot-time tuning, PQ restoration & lightweight root command bridge
 # Runs as root on sys.boot_completed=1 via /vendor/etc/init/aleix_cinema.rc
 
@@ -28,6 +29,9 @@ settings put global window_animation_scale 0.25 2>/dev/null || true
 settings put global transition_animation_scale 0.25 2>/dev/null || true
 settings put global animator_duration_scale 0.25 2>/dev/null || true
 device_config put activity_manager max_cached_processes 6 2>/dev/null || true
+
+# 3b. Enforce crisp Android TV 960x540dp proportion (213 dpi tvdpi) on 1920x1080 hardware framebuffer
+wm density 213 2>/dev/null || true
 
 # 4. World-writable hardware PQ nodes & config for live Aleix Cinema Picture Studio
 chmod 0755 /data/local/tmp 2>/dev/null || true
